@@ -400,6 +400,28 @@
     ]
   },
   {
+    "id": "babylon",
+    "title": "Babylon",
+    "category": "developer",
+    "categoryLabel": "Developer",
+    "subtitle": "Browser game",
+    "description": "A two-player climbing game in the browser, inspired by Ted Chiang's \"Tower of Babylon\". Built at the Non-Slop Hackathon in New York, 2026.",
+    "coverIndex": 0,
+    "externalUrl": "https://www.yiranshu.com/babylon/",
+    "sourceUrl": "https://www.yiranshu.com/2d/#/developer",
+    "images": [
+      {
+        "project": "babylon",
+        "name": "14_babylon.png",
+        "image": "assets/developer/14_babylon.png",
+        "thumb": "assets/developer/14_babylon.png",
+        "width": 1280,
+        "height": 720,
+        "sourceUrl": "https://www.yiranshu.com/images/8_developer/14_babylon.png"
+      }
+    ]
+  },
+  {
     "id": "beyond-the-mountains",
     "title": "Voyage",
     "category": "developer",
