@@ -32,7 +32,7 @@ export function createSpatialCollection({container,projects,getNavigationRight,o
   // loading only after its still is on screen, so the first view is no slower.
   // Reduced-motion visitors keep the stills; ?video=0 turns the clips off for testing.
   const clipNames = !reducedMotion && new URLSearchParams(location.search).get('video') !== '0' ? {
-    'beyond-the-mountains':'voyage','nuwa-creation':'nuwa','moptop-universal':'moptop','escape-orbit':'escapeorbit',
+    'babylon':'babylon','beyond-the-mountains':'voyage','nuwa-creation':'nuwa','moptop-universal':'moptop','escape-orbit':'escapeorbit',
     'dance-galaxy':'dancetogether','sector77-spaceship-museum':'sector77','my-mind-palace':'mymindpalace',
   } : {};
   const clips = [];

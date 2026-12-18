@@ -41,6 +41,7 @@ const DeveloperVideo: React.FC<{ name: string; title: string }> = ({ name, title
 const developerProjects: DeveloperProject[] = [
   {
     img: '14_babylon.png',
+    video: 'babylon',
     title: 'Babylon',
     link: 'https://www.yiranshu.com/babylon/',
   },
