@@ -109,6 +109,10 @@ assert.deepEqual(redirects(redirect, '/#/'), ['/2d/#/']);
 assert.deepEqual(redirects(redirect, '/'), []);
 assert.deepEqual(redirects(redirect, '/#work/the-tool/2'), []);
 assert.deepEqual(redirects(redirect, '/#/unknown'), []);
+for (const hash of ['#axiebitat', '#architecture', '#digital-fabrication', '#developer']) {
+  assert(spatialApp.includes(`'${hash}'`), `Missing layer address: ${hash}`);
+  assert.deepEqual(redirects(redirect, '/' + hash), [], 'Layer addresses must stay on the 3D page');
+}
 assert.deepEqual(redirects(redirect, '/', '#/digital-fabrication'), ['/2d/#/digital-fabrication']);
 const notFoundScript = read('404.html').match(/<script>([\s\S]*?)<\/script>/)[1];
 assert.deepEqual(redirects(notFoundScript, '/architecture'), ['/2d/#/architecture']);
