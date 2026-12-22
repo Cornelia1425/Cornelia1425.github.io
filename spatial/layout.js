@@ -3,9 +3,11 @@ export const LAYER_LEFT = -CARD.width/2;
 export const LAYER_TOP = CARD.height/2;
 export const ROOM_GRID = Object.freeze({step:CARD.width+CARD.gapX, opacity:.325, extent:320, fadeStart:80, fadeEnd:240});
 export const LAYER_HEADING = Object.freeze({width:14.5, height:1.9, fontSize:1.4, gap:.35, gridColumn:5});
+// Where the Axiebitat model stands on the floor: five grid cells square, fully inside the room walls.
+export const MODEL_SPOT = Object.freeze({size:.6,x:18.225,z:-2.025});
 const VIEW_FIT = .78;
 export const LAYERS = Object.freeze([
-  {id:'digital', title:'Axiebitat', z:0, category:'digital', url:'https://medium.com/@articNFT/the-axiebitat-gallery-is-officially-open-dea729146a5c'},
+  {id:'digital', title:'Axiebitat', z:0, category:'digital', url:'./axiebitat/'},
   {id:'architecture', title:'Architecture', sourceTitle:'Architectural Design', z:-5, category:'architecture'},
   {id:'fabrication', title:'Digital Fabrication', z:-10, category:'objects'},
   {id:'developer', title:'Developer', z:-15, category:'developer'}
@@ -63,11 +65,18 @@ export function headingBounds(layer) {
 }
 
 export function viewBounds(layers, id='all') {
-  return layers.filter(layer=>id==='all'||layer.id===id).flatMap(layer=>{
+  const points=layers.filter(layer=>id==='all'||layer.id===id).flatMap(layer=>{
     const heading=headingBounds(layer);
+    // Axiebitat on its own is framed closer: only as wide as its title and model.
+    if(id==='digital')heading.right=heading.left+6;
     return [Math.min(layer.left-1.5,heading.left-.5),Math.max(layer.right+1,heading.right+.5)].flatMap(x=>
       [layer.bottom-1,heading.top+.45].map(y=>[x,y,layer.z]));
   });
+  if(id==='digital'){
+    const floor=roomBounds(layers).min[1],half=16*MODEL_SPOT.size;
+    for(const x of [-half,half])for(const z of [-half,half])points.push([MODEL_SPOT.x+x,floor,MODEL_SPOT.z+z]);
+  }
+  return points;
 }
 
 export function roomBounds(layers) {

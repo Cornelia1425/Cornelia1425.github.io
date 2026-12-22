@@ -38,7 +38,10 @@ assert(spatialCss.includes('.site-header button,.site-header a{pointer-events:au
 assert(spatialCss.includes('--cursor-scene:url(') && spatialCss.includes("width='25' height='25'") && spatialCss.includes("fill='%23000' stroke='%23fff'") && spatialCss.includes("fill='%23fff' stroke='%23000'") && spatialCss.includes("stroke-linecap='round'") && !spatialCss.includes("stroke='%233aa7ff'") && !spatialCss.includes('cursor:grab'), '3D canvas must use the fuller rounded monochrome cursor');
 assert(!spatialScene.includes("'grab'") && !spatialScene.includes("'grabbing'"), '3D scene must not use grab cursors');
 assert(!/cursor:\s*grabb?(?:ing)?/.test(appCss), '2D pages must not use grab cursors');
-assert(spatialScene.includes("else setLayer(layer.id);") && spatialScene.includes("if(layer.url&&layerId===layer.id)window.open(layer.url,'_blank','noopener,noreferrer');"), '3D layer titles must switch to their layer when clicked, and a second click on an open layer follows its link');
+assert(spatialScene.includes("if(layer.url)location.assign(layer.url)") && spatialScene.includes('else setLayer(layer.id)'), 'The Axiebitat title must open its project page; the other 3D layer titles must open their layer');
+assert(read('layout.js').includes("url:'./axiebitat/'") && spatialScene.includes("location.assign('./axiebitat/')"), 'The Axiebitat title and model must lead to /axiebitat/');
+for (const file of ['axiebitat/index.html', 'axiebitat/js/view.js', 'axiebitat-model.js', ...['body', 'anim', 'lift', 'button', 'link', 'board'].map(name => `axiebitat/model/${name}.glb`)]) exists(file);
+assert(read('axiebitat/index.html').includes('goatcounter'), 'The Axiebitat page must keep the visitor counter');
 assert(spatialScene.includes("glowContext.fillStyle='#fff'") && !spatialScene.includes('glowContext.shadowBlur') && spatialScene.includes('heading.glow.material.opacity=.22'), '3D layer title hover must brighten subtly without a broad glow');
 assert(spatialScene.includes("const label=textPlane(card.project.title"), '3D image labels must show the project title');
 assert(spatialCss.includes('width:min(420px,calc(100vw - 20px))') && spatialCss.includes('flex-direction:column') && spatialCss.includes('margin-bottom:8px;font-size:13px') && spatialCss.includes('text-align:left'), '3D image tooltips must support title and description with flexible layout');

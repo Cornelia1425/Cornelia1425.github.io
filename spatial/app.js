@@ -1,4 +1,4 @@
-import { LAYERS } from './layout.js';
+import { LAYERS } from './layout.js?v=axb1';
 const $=selector=>document.querySelector(selector);
 const $$=selector=>[...document.querySelectorAll(selector)];
 let projects=[],spatial=null,activeProject=null,plate=0,orbit=!matchMedia('(prefers-reduced-motion: reduce)').matches,colorMode=true,selectedLayer='all',lastProjectFocus=null;
@@ -213,7 +213,7 @@ async function boot(){
     const response=await fetch('./projects.json');if(!response.ok)throw new Error('Project data unavailable');
     projects=await response.json();translate();readHash();
     try{
-      const {createSpatialCollection}=await import('./scene.js');
+      const {createSpatialCollection}=await import('./scene.js?v=axb1');
       spatial=createSpatialCollection({
         container:$('#scene'),projects,onOpen:activateProject,onHover,onLayerChange:updateLayer,onOrbitChange:updateOrbit,onUnavailable:unavailable,
         getNavigationRight:()=>$('.layer-nav').getBoundingClientRect().right,

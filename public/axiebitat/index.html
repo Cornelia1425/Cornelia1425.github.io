@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html data-m="tetra" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Axiebitat — Yiran Shu</title>
+<meta name="description" content="Axiebitat is a gallery and, at the same time, a living monster that heals. A virtual building in Decentraland by Yiran Shu, 2021.">
+<link rel="icon" type="image/png" href="/images/favicon/icon.png">
+<script data-goatcounter="https://yiran.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+@font-face{font-family:Barlow;src:url(font/Barlow.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;src:url(font/Barlow-SemiBold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--font:Barlow,Arial,Helvetica,sans-serif;--fs:16px;--lh:1.5;--h1:32px;--h2:22px;--h3:17px;--lead:18px;--sm:14px;--sec:44px;--gap:26px;--in:7px;--w:980px;--side:150px;--sg:48px;--txt:560px;--thumb:210px;--fig:460px;--row:38px}
+:root{color-scheme:light;--bg:#fff;--panel:#f7f7f5;--ink:#161616;--soft:#5a5a5a;--line:#dcdcdc;--mark:#c9341c;--kw:#8a2a9b;--str:#1c6b3a;--com:#6a6a6a}
+:root[data-t=dark]{color-scheme:dark;--bg:#0b0b0b;--panel:#161616;--ink:#e6e6e6;--soft:#a3a3a3;--line:#303030;--mark:#ff8266;--kw:#d6a3e8;--str:#93cda2;--com:#9a9a9a}
+.night,[data-t=dark] .day{display:none}[data-t=dark] .night{display:inline}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+/* a jump puts the section line just under the top edge, with nothing of the previous section showing */
+main section{scroll-margin-top:calc(20px - var(--sec))}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/var(--lh) var(--font);overflow-x:clip}
+h1,h2,h3,p,dl,dd,figure,ul,ol,table{margin:0}
+h1{font-size:var(--h1);line-height:1.1}h2{font-size:var(--h2);line-height:1.2}h3{font-size:var(--h3);line-height:1.35}
+a{color:inherit;text-underline-offset:2px;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 75%,transparent)}a:hover{color:var(--mark)}
+:focus-visible{outline:2px solid var(--mark);outline-offset:3px}
+img{display:block;max-width:100%;height:auto}.top>img,.zoom,.zoom img{border-radius:6px}
+figcaption{margin-top:7px;font-size:var(--sm);line-height:1.5;color:var(--soft)}
+.page{max-width:var(--w);margin:0 auto;padding:0 28px;display:grid;grid-template-columns:var(--side) minmax(0,1fr);gap:0 var(--sg)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<script>{let t;try{t=localStorage.getItem("axie-theme")}catch{}document.documentElement.dataset.t=t==="light"?"light":"dark"}</script>
+</head>
+<body>
+<style>
+.page{position:relative}
+/* the same place as on the 3D site: bottom left, on the axis of the pyramid above */
+.foot{position:fixed;bottom:18px;z-index:4;width:194px;margin-left:calc(-22px - clamp(8px,(100vw - 990px)/3,64px));display:flex;justify-content:center;gap:22px}
+.totop{height:44px;border:0;padding:0;background:none;color:#929292;font:11px Arial,Helvetica,sans-serif;letter-spacing:.06em;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.totop.on{opacity:1;visibility:visible}[data-t=light] .totop{color:#5a5a5a}:is(.lamp,.totop):hover{color:var(--ink)!important}
+.lamp{height:44px;display:flex;align-items:center;gap:7px;border:0;padding:0;background:none;color:#929292;font:11px Arial,Helvetica,sans-serif;letter-spacing:.06em;cursor:pointer}
+[data-t=light] .lamp{color:#5a5a5a}
+.lamp i{position:relative;width:26px;height:11px;border:1px solid currentColor}
+.lamp i::after{content:"";position:absolute;top:2px;left:2px;width:5px;height:5px;background:currentColor;transition:transform .2s}
+.lamp[aria-checked=true] i::after{transform:translateX(15px)}
+.lamp span{width:24px;text-align:right}
+@media (max-width:900px){.foot{display:contents}.totop{display:none}.lamp{position:fixed;z-index:4;top:0;right:24px;height:var(--row)}.side ol{padding-right:84px}.side li a{min-height:47px}}
+</style>
+<style>
+:root{--red:#ff3a30;--glow:#ff2020}[data-t=light]{--red:#d0180f;--glow:#ff202070}
+:root{--lit:0 0 6px var(--glow),0 0 14px var(--glow),0 0 28px color-mix(in srgb,var(--glow) 70%,transparent),0 0 42px color-mix(in srgb,var(--glow) 60%,transparent)}
+.cube,.wire{display:none}
+@media (min-width:901px){.side{position:fixed;top:0;width:var(--side)}main{grid-column:2}}
+@media (min-width:901px){.side nav:not(.cube,.wire){display:none}:root:not([data-m=tetra],[data-m=layers]) .cube,:root[data-m=tetra] .wire,:root[data-m=layers] .wire{display:block}}
+.cube{--e:100px;width:150px;height:168px;perspective:900px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.wire{position:relative;width:200px;height:210px;margin-left:calc(-22px - clamp(8px,(100vw - 990px)/3,64px));touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;color:var(--red)}
+.wire.held,.wire.held a{cursor:grabbing}
+.wire>svg{position:absolute;inset:0;width:200px;height:210px;overflow:visible;fill:none;stroke:var(--red);stroke-width:1.2;stroke-linejoin:round}
+.wire .on{filter:drop-shadow(0 0 4px var(--glow))}
+.wire a{position:absolute;left:0;top:0;color:inherit;text-decoration:none;-webkit-user-drag:none}
+.nd{width:0;height:0}
+.nd i{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%}
+.nd i::before,.nd i::after{content:"";position:absolute;inset:14px;border:1.5px solid currentColor;border-radius:50%;background:var(--bg);transition:inset .4s,box-shadow .4s}
+.nd i::after{inset:19.5px;border:0;background:currentColor}
+/* pointing at a section lights it; the section being read stays lit */
+.nd:is(.wire:not(.still) :hover,:focus-visible){color:var(--red)!important}.nd:is(.wire:not(.still) :hover,:focus-visible,[aria-current]) b{text-shadow:var(--lit)}.nd:is(.wire:not(.still) :hover,:focus-visible,[aria-current]) i::before{box-shadow:0 0 14px var(--glow),0 0 28px color-mix(in srgb,var(--glow) 60%,transparent),inset 0 0 8px var(--glow)}
+.hub b{position:absolute;white-space:nowrap;font-size:13px;line-height:15px;font-weight:400;transform:translate(-50%,-50%);color:color-mix(in srgb,var(--red) 80%,var(--bg));transition:text-shadow .4s,color .3s}.wire:not(.still) .hub:hover b,.hub:focus-visible b{color:var(--red);text-shadow:var(--lit)}
+@media (min-width:901px){[data-m=tetra] .side .back{display:none}}
+.hub{transition:box-shadow .3s}.hub::after{content:"";position:absolute;inset:-6px;border-radius:50%}.hub:is(:hover,:focus-visible){box-shadow:0 0 14px var(--glow),0 0 34px color-mix(in srgb,var(--glow) 70%,transparent),inset 0 0 14px color-mix(in srgb,var(--glow) 60%,transparent)}
+.wire polygon:hover{filter:drop-shadow(0 0 5px var(--glow));stroke-opacity:1}
+.nd b{position:absolute;white-space:nowrap;text-align:center;font-size:13px;line-height:15px;font-weight:400;transform:translate(-50%,-50%);transition:text-shadow .4s}
+.nd[aria-current] i::before{inset:11px}
+.nd[aria-current] i::after{inset:17.5px}
+.nd[aria-current] b{font-weight:700}
+.hub{width:32px;height:32px;margin:-16px 0 0 -16px;border:1.5px solid currentColor;border-radius:50%;display:grid;place-items:center;background:var(--bg);box-shadow:0 0 13px color-mix(in srgb,var(--glow) 55%,transparent),inset 0 0 8px color-mix(in srgb,var(--glow) 35%,transparent)}
+.hub svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.6}
+[data-m=layers] .hub,[data-m=layers] .nd i{display:none}
+[data-m=layers] .nd br{display:none}[data-m=layers] .nd b{transform:translateY(-50%);padding:10px 0;left:0!important;top:0!important}
+.wire polygon{pointer-events:all;cursor:pointer;transition:fill .4s}
+[data-m=redcube] .c3 a{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red) 75%,var(--bg)),0 0 7px color-mix(in srgb,var(--glow) 35%,transparent)}[data-m=redcube] .c3 a[aria-current]{box-shadow:inset 0 0 0 1.5px var(--red),inset 0 0 22px color-mix(in srgb,var(--glow) 55%,transparent),0 0 14px color-mix(in srgb,var(--glow) 60%,transparent);text-shadow:var(--lit)}[data-m=redcube] .c3 a b{transition:text-shadow .3s}[data-m=redcube] .c3 a:hover b{text-shadow:var(--lit)}
+.cube.held,.cube.held a{cursor:grabbing}
+.c3{position:relative;width:var(--e);height:var(--e);margin:32px 0 0 20px;transform-style:preserve-3d;will-change:transform}
+.c3 a{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:9px 10px;color:var(--ink);text-decoration:none;backface-visibility:hidden;-webkit-user-drag:none;outline-offset:-5px;box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--ink) 35%,transparent)}
+.c3 a:hover{color:var(--ink)}
+.c3 b{height:100%;display:flex;flex-direction:column;justify-content:space-between;font-size:17px;line-height:1.1;font-weight:700}
+.c3 i{font-style:normal;font-weight:400;font-size:15px}
+</style>
+<div class="page">
+
+<style>
+.side{position:sticky;top:0;align-self:start;padding:32px 0;display:flex;flex-direction:column;gap:20px}
+.side .back{font-size:var(--fs);text-decoration:none;min-height:44px;display:flex;align-items:center}
+.side ol{list-style:none;padding:0;display:flex;flex-direction:column}
+.side li a{display:grid;grid-template-columns:24px 1fr;align-items:center;min-height:var(--row);font-size:var(--fs);text-decoration:none;color:var(--soft)}
+.side li a:hover{color:var(--ink)}
+.side li a[aria-current]{color:var(--ink);font-weight:700}
+main{padding:86px 0 40px}
+main section{padding-top:var(--sec);display:flex;flex-direction:column;gap:var(--gap)}
+main h2{padding-top:14px;border-top:1px solid var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) var(--thumb);gap:12px 36px;align-items:start}
+.row>div,.full{display:flex;flex-direction:column;gap:var(--in)}
+.full p,.full ul{max-width:var(--txt)}.full .fig,.full table{margin-top:6px}
+@media (max-width:900px){
+ main section{scroll-margin-top:calc(63px - var(--sec))}
+ .page{display:block;padding:0 20px}
+ .side{padding:0;margin:0 -20px;background:var(--bg);border-bottom:1px solid var(--line);z-index:2;display:block}
+ .side .back{display:none}
+ .side ol{flex-direction:row;padding:0 14px;overflow-x:auto}
+ .side li{flex:none}
+ .side li a{display:flex;gap:7px;padding:0 9px;font-size:16px;white-space:nowrap}
+ main{padding-top:28px}
+}
+@media (max-width:640px){.row{grid-template-columns:minmax(0,1fr)}:root{--h1:30px}}
+</style>
+<header class="side">
+<a class="back" href="https://www.yiranshu.com/">Back to 3D site</a>
+<nav aria-label="On this page"><ol>
+<li><a href="#story"><span>1</span>Story</a></li>
+<li><a href="#design"><span>2</span>Design</a></li>
+<li><a href="#engineering"><span>3</span>Engineering</a></li>
+</ol></nav>
+<nav class="wire" aria-label="On this page, 3D menu"><svg viewBox="0 0 200 210" aria-hidden="true"></svg><a class="hub" href="https://www.yiranshu.com/" aria-label="Back to 3D site"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m3 11 13-7 13 7-13 7-13-7Zm0 5 13 7 13-7M3 21l13 7 13-7"/></svg><b>Back to 3D site</b></a><a class="nd" href="#story"><i></i><b>Story</b></a><a class="nd" href="#design"><i></i><b>Design</b></a><a class="nd" href="#engineering"><i></i><b>Engineering</b></a></nav>
+<nav class="cube" aria-label="On this page, cube"><div class="c3"><a href="#story"><b><i>1</i>Story</b></a><a href="#design"><b><i>2</i>Design</b></a><a href="#engineering"><b><i>3</i>Engineering</b></a><a href="#story" tabindex="-1" aria-hidden="true"><b><i>1</i>Story</b></a><a href="#design" tabindex="-1" aria-hidden="true"><b><i>2</i>Design</b></a><a href="#engineering" tabindex="-1" aria-hidden="true"><b><i>3</i>Engineering</b></a></div></nav>
+<div class="foot"><button class="lamp" type="button" role="switch" aria-checked="false" aria-label="Light background"><span>OFF</span><i></i></button><button class="totop" type="button">Back to top</button></div>
+</header>
+
+<main>
+<style>
+.back2{display:none}
+@media (max-width:900px){.back2{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px;text-decoration:none}}
+.top{display:grid;grid-template-columns:minmax(0,1fr) var(--thumb);gap:24px 36px;align-items:start}
+.top p{font-size:var(--lead);line-height:1.45;margin-top:10px;max-width:480px}
+dl{display:grid;grid-template-columns:90px 1fr;gap:4px 14px;margin-top:18px;font-size:var(--fs);line-height:1.5}
+dt{color:var(--soft)}
+@media (max-width:640px){.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+<a class="back2" href="https://www.yiranshu.com/">Back to 3D site</a>
+<div class="top">
+<div>
+<h1>Axiebitat</h1>
+<p>Axiebitat is a gallery and, at the same time, a living monster that heals. It breathes in Decentraland, a virtual world, and is home to the top 100 winners of an animation contest.</p>
+<dl>
+<dt>Year</dt><dd>2021</dd>
+<dt>Client</dt><dd><a href="https://x.com/SatorSquare4">Artic</a></dd>
+<dt>Collaborator</dt><dd>Chuxiao Wang</dd>
+<dt>Made with</dt><dd>Blender, TypeScript, Decentraland SDK 6</dd>
+<dt>Links</dt><dd><a href="https://decentraland.org/play/?position=85%2C-22">Visit it in Decentraland</a><br><a href="https://www.youtube.com/watch?v=zz_lvZjToiI">Video tour on YouTube</a><br><a href="https://github.com/Cornelia1425/axiebitat-gallery">Code on GitHub</a><br><a href="https://medium.com/@articNFT/the-axiebitat-gallery-is-officially-open-dea729146a5c">Opening article</a><br><a href="https://x.com/axiebitat">@axiebitat on X</a></dd>
+</dl>
+</div>
+<img src="img/side.webp" width="1200" height="800" alt="The gallery in Decentraland: a pale disc on thin legs above a green hill, with a round room on top and a purple room below">
+</div>
+
+<style>
+.zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+dialog{border-radius:6px;border:0;padding:0;background:var(--bg);color:var(--ink);width:min(1400px,96vw);max-width:none;max-height:94vh}
+dialog:not(.map)>:is(.track,.cap,.ar),dialog.map>img{display:none}dialog::backdrop{background:#000b}
+dialog img{width:100%}
+dialog button{display:block;margin-left:auto;min-height:44px;padding:0 18px;border:0;background:none;color:inherit;font:16px var(--font);cursor:pointer}
+</style>
+<section id="story">
+<h2>1&ensp;Story</h2>
+<div class="row"><div>
+<h3>Born during COVID</h3>
+<p>Axiebitat was born during COVID. Everyone was in isolation. Sick or not, everyone was struggling inside. The world seemed to stand still, and no one knew what would come next. Everyone needed to be healed.</p>
+</div></div>
+<div class="row"><div>
+<h3>A building that is alive</h3>
+<p>Yiran imagined a building that is alive. It is a monster that lives alone deep in the forest, and it has the power to heal. It stands on a single leg. Its body rests on the treetops, held up by the branches, as if it were floating.</p>
+<p>The body is an undulating disc, a minimal surface, a bit like a Möbius strip, but with two sides. The two sides are life and death, yin and yang, two faces of the same body.</p>
+</div>
+<figure><button class="zoom" type="button"><img src="img/drawing-body.webp" width="1500" height="1000" alt="Ink drawing of the monster building above the trees"></button><figcaption>Birth of a Monster, 2020</figcaption></figure></div>
+<div class="row"><div>
+<h3>The day room</h3>
+<p>Each side holds a room. On the bright side is the day room. Inside hangs a giant scroll of paper, and you write, and write, and write. When you finish the scroll, the window in the roof slowly opens, light pours in, and you are ready to return to the human world.</p>
+</div>
+<figure><button class="zoom" type="button"><img src="img/drawing-day.webp" width="1500" height="1000" alt="Ink drawing of a small figure writing on a giant scroll inside a ribbed room"></button><figcaption>The scroll in the day room</figcaption></figure></div>
+<div class="row"><div>
+<h3>The night room</h3>
+<p>On the dark side, beneath the body, is the night room. It is a room for sleep, filled with a magical liquid. As you fall asleep, the liquid washes away all your thoughts, and you recharge through the night.</p>
+</div>
+<figure><button class="zoom" type="button"><img src="img/drawing-night.webp" width="1500" height="1000" alt="Two ink drawings: the front of the building, and the padded night room"></button><figcaption>The front, and inside the night room</figcaption></figure></div>
+</section>
+
+<style>
+.fig{max-width:var(--fig)}
+.plan{position:relative}
+.plan svg{position:absolute;inset:0;width:100%;height:100%}
+.plan circle{fill:#161616;stroke:#fff;stroke-width:3}.plan .hot{fill:#c9341c}.plan .hot+text{fill:#fff}
+.plan text{fill:#fff;font:700 32px var(--font);text-anchor:middle;dominant-baseline:central}
+.key{list-style:none;padding:0;margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 22px;font-size:var(--fs);line-height:1.45}
+.key li{display:grid;grid-template-columns:28px 1fr;gap:10px}
+.key b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#161616;box-shadow:0 0 0 1px #fff;color:#fff;font-size:13px}
+table{border-collapse:collapse;width:100%;max-width:var(--txt);font-size:var(--fs);line-height:1.4}
+th,td{text-align:left;vertical-align:top;padding:7px 14px 7px 0;border-bottom:1px solid var(--line)}
+th{color:var(--soft);font-weight:400}
+td:first-child{white-space:nowrap;font-weight:700}
+.key{font-size:13px;line-height:1.4;gap:6px 20px;margin-top:10px;color:var(--soft)}.key li{grid-template-columns:16px minmax(0,1fr);gap:8px}.key b{width:16px;height:16px;font-size:10px;margin-top:1px}
+.track{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}.track::-webkit-scrollbar{display:none}.track .m{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;cursor:default!important}
+.cap{position:absolute;left:16px;top:0;line-height:44px;font-size:14px;white-space:pre}
+dialog .ar{position:absolute;top:calc(50% + 22px);width:44px;height:64px;margin:-32px 0 0;padding:0;display:grid;place-items:center;background:#000a;color:#fff;border-radius:4px}dialog .ar:hover{background:#000}dialog .ar[hidden]{display:none}.prev{left:12px}.next{right:12px}.ar svg{width:22px;fill:none;stroke:currentColor;stroke-width:2}
+@media (max-width:640px){.cap{left:12px;font-size:13px}dialog .ar{height:52px;margin-top:-26px}.prev{left:6px}.next{right:6px}}
+</style>
+<section id="design">
+<h2>2&ensp;Design</h2>
+<div class="full">
+<h3>What it is for</h3>
+<p>The gallery was built to show the top 100 looping animations from the <a href="https://medium.com/@articNFT/artic-loop-contest-winners-reveal-b32871e782e2">Artic Loop Contest</a>, a 2021 competition for Axie Infinity fan art. More than 500 loops were submitted. Artic, who ran the contest, was the client.</p>
+</div>
+<div class="full">
+<h3>What Axie Infinity is</h3>
+<p><a href="https://axieinfinity.com/">Axie Infinity</a> is a blockchain game released in 2018 by the studio <a href="https://www.skymavis.com/">Sky Mavis</a>. Players collect, breed and battle creatures called Axies. Each Axie is an <a href="https://ethereum.org/nft/">NFT</a>, so the player owns it and can sell it. It was one of the first blockchain games to reach a mainstream audience.</p>
+</div>
+<style>
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:20px 16px;max-width:var(--txt)}
+.m{position:relative;display:block;width:100%;padding:0;border:0;cursor:zoom-in;border-radius:6px;overflow:hidden;background:#2b6b3a}
+.m img{width:100%}
+.m svg{position:absolute;inset:0;width:100%;height:100%;font:600 21px var(--font)}
+.m svg text{fill:#fff;paint-order:stroke;stroke:#000b;stroke-width:5px;stroke-linejoin:round}
+.m svg .l{fill:none;stroke:#fff;stroke-width:3}.m svg .s{fill:#ff5a3c22;stroke:#ff5a3c;stroke-width:5}
+@media (max-width:480px){.maps{gap:16px 10px}.m svg{font-size:27px}}
+dialog.map{width:min(96vw,calc(94vh - 46px))}dialog .m{cursor:zoom-out;border-radius:0}dialog .m svg{font-size:14px!important}dialog .m svg text{stroke-width:3.5px}dialog .m svg .l{stroke-width:1.6}dialog .m svg .s{stroke-width:2.6}
+.view{position:relative;height:440px;max-width:none;border-radius:6px;overflow:hidden;background:var(--panel);cursor:grab;user-select:none;-webkit-user-select:none}
+.view:active{cursor:grabbing}
+.fs{position:absolute;top:0;right:0;z-index:2;width:46px;height:46px;padding:0;border:0;background:none;color:var(--soft);display:grid;place-items:center;cursor:pointer}
+.fs:hover{color:var(--ink)}.fs svg{width:17px;fill:none;stroke:currentColor;stroke-width:1.5}
+.stage.big{position:fixed;inset:0;z-index:50;width:100%;height:100%;display:flex;flex-direction:column;background:var(--bg)}
+.stage.big .view{flex:1;min-height:0;height:auto;max-width:none;border-radius:0;outline:0}.stage.big .ctl{margin:0;padding:4px 20px 12px}
+.stage::backdrop{background:var(--bg)}
+.view:focus{outline:1px solid var(--soft);outline-offset:0}
+.view canvas{display:block;width:100%;height:100%}
+.view>img{position:absolute;inset:0;margin:auto;height:80%;width:auto;opacity:.35}
+.view.on>img{display:none}
+.view .tag{position:absolute;left:0;top:0;padding:1px 6px;border-radius:3px;font-size:var(--sm);line-height:1.4;white-space:nowrap;color:var(--ink);background:color-mix(in srgb,var(--panel) 72%,transparent);opacity:0;pointer-events:none}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:8px;font-size:var(--sm);color:var(--soft)}
+.ctl label{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink)}
+.ctl input{width:170px;accent-color:var(--ink);cursor:pointer;margin:0}
+.shade{display:flex;margin-left:-8px}.shade button{min-height:44px;padding:0 8px;border:0;background:none;color:var(--soft);font:inherit;cursor:pointer}.shade button:hover{color:var(--ink)}.shade button[aria-pressed=true]{color:var(--ink);font-weight:700}
+.reset{min-height:44px;padding:0;margin-left:auto;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;text-decoration:underline 1px color-mix(in srgb,currentColor 75%,transparent);text-underline-offset:2px}.kb,.tc{flex-basis:100%;font-size:12px;line-height:1.5}
+@media (max-width:640px){.view{height:360px}}
+@media (hover:none){.ctl .kb{display:none}}
+@media (hover:hover){.ctl .tc{display:none}}
+</style>
+<div class="full">
+<h3>The site</h3>
+<p>The gallery stands on four parcels of LAND in Genesis City, the main map of Decentraland. The southwest corner is at 85, -22. Together the parcels form a square of 32 by 32 meters, about 105 by 105 feet.</p>
+<p>The site is 1.4 km east of Genesis Plaza, the center of the city. The nearest road runs 144 m to the north. The 100xARt Gallery is directly to the south. A year before the opening, the land was grass, rows of fruit trees and a small pond.</p>
+<div class="maps">
+<figure><button class="m" type="button" data-big="img/site-city-large.webp"><img src="img/site-city.webp" width="640" height="640" alt="Aerial view of all of Genesis City with the site marked right of center"><svg viewBox="0 0 640 640" aria-hidden="true"><rect class="l" x="296" y="296" width="50" height="50"/><text x="321" y="286" text-anchor="middle">Genesis Plaza</text><circle class="s" cx="499" cy="365" r="13"/><text x="499" y="406" text-anchor="middle">Site</text></svg></button><figcaption>1. The city, December 2020</figcaption></figure>
+<figure><button class="m" type="button" data-big="img/site-area-large.webp"><img src="img/site-area.webp" width="640" height="640" alt="Aerial view of the blocks around the site, with a road to the north"><svg viewBox="0 0 640 640" aria-hidden="true"><rect class="s" x="293.3" y="293.3" width="53.4" height="53.4"/><text x="358" y="326">Site</text><path class="l" d="M320 53v240M308 53h24M308 293h24"/><text x="334" y="180">144 m</text><text x="24" y="86">Road</text><path class="l" d="M24 604v12h133v-12"/><text x="24" y="594">80 m</text><path class="l" d="M600 616v-44m-10 14 10-14 10 14"/><text x="600" y="560" text-anchor="middle">N</text></svg></button><figcaption>2. The neighborhood, December 2020</figcaption></figure>
+<figure><button class="m" type="button"><img src="img/site-before.webp" width="600" height="600" alt="The empty site from above: grass, fruit trees and a pond"><svg viewBox="0 0 600 600" aria-hidden="true"><rect class="s" x="240" y="360" width="237" height="237"/><path d="M358 360v237M240 478h237" stroke="#fff" stroke-width="2" stroke-dasharray="7 7"/><text x="358" y="348" text-anchor="middle">32 m / 105 ft</text></svg></button><figcaption>3. The empty site, December 2020</figcaption></figure>
+<figure><button class="m" type="button"><img src="img/site-after.webp" width="605" height="605" alt="The same site from above with the gallery built on it"><svg viewBox="0 0 600 600" aria-hidden="true"><rect class="s" x="240" y="360" width="237" height="237"/></svg></button><figcaption>4. The gallery, February 2022</figcaption></figure>
+</div>
+<p style="font-size:var(--sm);color:var(--soft)">Aerial images from <a href="https://github.com/genesis-city/genesis.city">Genesis City Map</a>, MIT License. North is up.</p>
+</div>
+<div class="full">
+<h3>The model</h3>
+<p>This is the Blender model that runs in Decentraland. Turn it around, or pull it apart to see how it fits together.</p>
+<figure><div class="stage"><div class="view" tabindex="0" role="group" aria-label="3D model of the gallery. Left and right arrow keys turn it, up pulls it apart, down puts it back."><img src="img/section-pale.webp" alt=""><button type="button" class="fs" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 6V1h5M12 1h5v5M17 12v5h-5M6 17H1v-5"/></svg></button></div>
+<div class="ctl"><label>Pull apart <input type="range" min="0" max="100" value="0"></label><span class="shade" role="group" aria-label="Viewport shading"><button type="button" data-k="material" aria-pressed="true">Material</button><button type="button" data-k="solid" aria-pressed="false">Solid</button><button type="button" data-k="wireframe" aria-pressed="false">Wireframe</button><button type="button" data-k="xray" aria-pressed="false">X-Ray</button></span><button type="button" class="reset">Reset view</button><span class="kb">Drag to turn. Pinch to zoom. Click, then slide two fingers to move. Keys: ← → or A D turn, ↑ or W pulls apart, ↓ or S puts it back.</span><span class="tc">Swipe sideways to turn. Use two fingers to zoom and move.</span></div></div></figure>
+</div>
+<div class="full">
+<h3>How visitors move through it</h3>
+<p>Visitors climb from the ground into the body, go up to the day room, then down to the night room.</p>
+<figure class="fig"><div class="plan"><img src="img/section.webp" width="1564" height="1305" alt="Section through the building, drawn from the 3D model"><svg viewBox="0 0 1564 1305" aria-hidden="true" id="route"></svg></div>
+<figcaption>Section through the building, drawn from the Blender model</figcaption>
+<ul class="key">
+<li><b>A</b><span>Cross the bridge</span></li>
+<li><b>B</b><span>Walk up the leg into the body</span></li>
+<li><b>C</b><span>Press the button and ride the lift up 6 meters</span></li>
+<li><b>D</b><span>Arrive in the day room, with screens on the padded wall</span></li>
+<li><b>E</b><span>Come back down and take the ramp to the night room</span></li>
+<li><b>F</b><span>An outside ramp links the wings and the eye on the roof</span></li>
+</ul></figure>
+</div>
+<div class="full">
+<h3>How the 100 works are shown</h3>
+<p>Rank decides where a work is and how it appears.</p>
+<table><thead><tr><th>Rank</th><th>How it is shown</th><th>Where</th></tr></thead><tbody>
+<tr><td>1 to 3</td><td>Video, one screen each, sound on click</td><td>Night room, under the body, above the wings</td></tr>
+<tr><td>4 to 15</td><td>Video, six screens, two works on each</td><td>Day room</td></tr>
+<tr><td>16 to 100</td><td>Still images on seven turning boards</td><td>Around the hill outside</td></tr>
+</tbody></table>
+<figure class="fig" style="margin-top:14px"><div class="plan"><img src="img/section-pale.webp" width="1564" height="1305" alt="The same section with the position of every screen and board marked"><svg viewBox="0 0 1564 1305" aria-hidden="true" id="works"></svg></div>
+<figcaption>Every screen and board, placed at its position in the code. Red: ranks 1 to 3. Black: ranks 4 to 15. Rings: the boards.</figcaption></figure>
+</div>
+</section>
+
+<style>
+code{font:.9em ui-monospace,Menlo,Consolas,monospace}
+.code{max-width:var(--txt);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:2px 0 4px}
+.bar{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 6px 0 14px;border-bottom:1px solid var(--line);font-size:13px;background:var(--panel)}
+.bar .n{margin-left:auto;color:var(--soft)}.bar .n:last-child{margin-right:8px}
+.ex{min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.ex:hover{border-color:var(--ink)}
+pre{margin:0;overflow-x:auto;background:var(--panel);padding:12px 14px;font:12.5px/1.55 ui-monospace,Menlo,Consolas,monospace}
+pre code{font:inherit}pre b{font-weight:400;color:var(--kw)}pre i{font-style:normal}pre .s{color:var(--str)}pre .c{color:var(--com)}
+sup{font-size:10px;line-height:0;margin-left:3px}.end{margin-top:160px;padding:20px 0 40px;border-top:1px solid var(--line);font-size:13px;line-height:1.5;color:var(--soft);max-width:var(--txt)}.end p{margin:0 0 10px;font-size:inherit}.end .c{margin-top:28px}h4{margin:10px 0 0;font-size:var(--fs);line-height:1.35}
+.sm{display:grid;grid-template-columns:auto minmax(24px,1fr) auto minmax(24px,1fr) 78px;align-items:center;gap:12px;padding:18px 20px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:var(--sm)}
+.push{min-height:44px;padding:0 14px;border:1px solid var(--ink);border-radius:4px;background:none;color:var(--ink);font:inherit;cursor:pointer}.push:hover{background:var(--ink);color:var(--bg)}
+.to{height:1px;background:var(--soft);position:relative}.to::after{content:"";position:absolute;right:0;top:-3px;width:6px;height:6px;border:solid var(--soft);border-width:1px 1px 0 0;transform:rotate(45deg)}
+.sw{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:4px;overflow:hidden}.sw span{padding:5px 14px;text-align:center;color:var(--soft)}.sw .is{background:var(--ink);color:var(--bg);font-weight:700}
+.shaft{position:relative;height:96px;border-left:1px solid var(--soft)}.shaft i{position:absolute;left:0;bottom:0;width:40px;height:8px;background:#ee4230}.shaft em{position:absolute;left:48px;white-space:nowrap;font-style:normal;font-size:12px;line-height:12px;color:var(--soft)}.shaft em:nth-of-type(1){top:0}.shaft em:nth-of-type(2){bottom:0}
+@media (max-width:480px){.sm{grid-template-columns:auto 1fr auto 1fr 74px;gap:8px;padding:14px 12px}.push{white-space:normal;width:84px}.sw span{padding:5px 9px}}
+.shut pre{max-height:176px;overflow:hidden;-webkit-mask:linear-gradient(#000 60%,#0000);mask:linear-gradient(#000 60%,#0000)}
+.full ul.plain{padding-left:20px;display:flex;flex-direction:column;gap:8px}
+</style>
+<section id="engineering">
+<h2>3&ensp;Engineering</h2>
+<div class="full">
+<p>Yiran wrote the scene in TypeScript with Decentraland SDK 6. The code below is from the 2021 launch version, without its old commented-out lines. The full source is on <a href="https://github.com/Cornelia1425/axiebitat-gallery">GitHub</a>.</p>
+</div>
+<div class="full">
+<h3>Decentraland SDK 6 and ECS</h3>
+<p>SDK 6 is the toolkit Decentraland used for building 3D scenes in code. It follows a pattern called Entity Component System, or ECS.</p>
+<table><thead><tr><th>Part</th><th>What it is</th><th>In this scene</th></tr></thead><tbody>
+<tr><td>Entity</td><td>An object in the scene</td><td>The lift</td></tr>
+<tr><td>Component</td><td>Data attached to an entity</td><td>The lift's 3D model and position</td></tr>
+<tr><td>System</td><td>Code that runs on every frame</td><td>Turning the seven boards</td></tr>
+</tbody></table>
+</div>
+<div class="full">
+<h3>The building</h3>
+<p>The building was modeled in Blender and exported as 13 GLB files, split by behavior: the static building, the animated parts, the lift, the button, the boards and two link signs. The code loads each file onto an entity and places it on a 32 × 32 meter site.</p>
+<div class="code"><div class="bar"><span>game.ts, the building</span><span class="n">11 lines</span></div><pre tabindex="0"><code><b>let</b> mainbody = <b>new</b> Entity()
+
+mainbody.addComponent(<b>new</b> GLTFShape(<i class="s">"models/monster_1/body_collider88.glb"</i>))
+mainbody.addComponent(
+  <b>new</b> Transform({
+    position: <b>new</b> Vector3(16, 0, 16),
+    scale: <b>new</b> Vector3(1, 1, 1),
+    rotation: Quaternion.Euler(0,90,0)
+  })
+)
+engine.addEntity(mainbody)</code></pre></div>
+</div>
+<div class="full">
+<h3>Colliders</h3>
+<p>Without colliders, visitors would walk straight through the walls. A collider is a simple invisible shape that tells Decentraland what is solid. Any mesh whose name ends in <code>_collider</code> becomes one. This scene has 16.</p>
+<figure class="fig"><img src="img/colliders.webp" width="1564" height="1305" alt="The section with the invisible collider shapes shown in red"><figcaption>Red: the invisible shapes visitors stand on and bump into</figcaption></figure>
+</div>
+<div class="full">
+<h3>Animation</h3>
+<p>These parts move by themselves from the moment the scene loads. No visitor has to do anything.</p>
+<h4>The living building</h4>
+<p>Seventeen looping clips, made in Blender, move the body, the two rooms, the wings, an eyelid, the branches and a small Axie swimming in the river. Each clip plays on its own layer, so they all run at once without overriding each other. The code also lists an eighteenth clip, <code>out_blink</code>, that is not in the final model.</p>
+<div class="code shut"><div class="bar"><span>leganimation.ts</span><span class="n">110 lines</span><button type="button" class="ex" aria-expanded="false">Expand</button></div><pre tabindex="0"><code><b>let</b> legAnimation = <b>new</b> Entity()
+legAnimation.addComponent(<b>new</b> GLTFShape(<i class="s">"models/monster_1/leganimation.glb"</i>))
+legAnimation.addComponent(
+  <b>new</b> Transform({
+    position: <b>new</b> Vector3(16, 0, 16),
+    rotation: Quaternion.Euler(0,90,0)
+  })
+)
+<b>let</b> leganime = <b>new</b> Animator()
+legAnimation.addComponent(leganime)
+
+<b>const</b> branch1 = <b>new</b> AnimationState(<i class="s">"branch1"</i>, { layer: 5 })
+<b>const</b> branch2 = <b>new</b> AnimationState(<i class="s">"branch2"</i>, { layer: 6 })
+<b>const</b> branch3 = <b>new</b> AnimationState(<i class="s">"branch3"</i>, { layer: 7 })
+<b>const</b> branch4 = <b>new</b> AnimationState(<i class="s">"branch4"</i>, { layer: 8 })
+<b>const</b> branch5 = <b>new</b> AnimationState(<i class="s">"branch5"</i>, { layer: 9 })
+
+<b>const</b> branch6 = <b>new</b> AnimationState(<i class="s">"branch6"</i>, { layer: 15 })
+<b>const</b> branch7 = <b>new</b> AnimationState(<i class="s">"branch7"</i>, { layer: 16 })
+<b>const</b> branch8 = <b>new</b> AnimationState(<i class="s">"branch8"</i>, { layer: 17 })
+<b>const</b> branch9 = <b>new</b> AnimationState(<i class="s">"branch9"</i>, { layer: 18 })
+
+<b>const</b> axie1 = <b>new</b> AnimationState(<i class="s">"axie1"</i>, { layer: 11 })
+<b>const</b> bigroom = <b>new</b> AnimationState(<i class="s">"bigroom"</i>, { layer: 12 })
+<b>const</b> smallroom = <b>new</b> AnimationState(<i class="s">"smallroom"</i>, { layer: 13 })
+<b>const</b> mainbody = <b>new</b> AnimationState(<i class="s">"mainbody"</i>, { layer: 14 })
+
+<b>const</b> boneMove = <b>new</b> AnimationState(<i class="s">"bone"</i>, { layer: 0 })
+<b>const</b> wingleft = <b>new</b> AnimationState(<i class="s">"wingleft"</i>, { layer: 1 })
+<b>const</b> wingright = <b>new</b> AnimationState(<i class="s">"wingright"</i>, { layer: 2 })
+<b>const</b> inner_blink = <b>new</b> AnimationState(<i class="s">"inner_blink"</i>, { layer: 3 })
+<b>const</b> out_blink = <b>new</b> AnimationState(<i class="s">"out_blink"</i>, { layer: 4 })
+
+legAnimation.getComponent(Animator).addClip(branch1)
+legAnimation.getComponent(Animator).addClip(branch2)
+legAnimation.getComponent(Animator).addClip(branch3)
+legAnimation.getComponent(Animator).addClip(branch4)
+legAnimation.getComponent(Animator).addClip(branch5)
+
+legAnimation.getComponent(Animator).addClip(branch6)
+legAnimation.getComponent(Animator).addClip(branch7)
+legAnimation.getComponent(Animator).addClip(branch8)
+legAnimation.getComponent(Animator).addClip(branch9)
+
+legAnimation.getComponent(Animator).addClip(axie1)
+legAnimation.getComponent(Animator).addClip(bigroom)
+legAnimation.getComponent(Animator).addClip(smallroom)
+legAnimation.getComponent(Animator).addClip(mainbody)
+
+legAnimation.getComponent(Animator).addClip(boneMove)
+legAnimation.getComponent(Animator).addClip(wingleft)
+legAnimation.getComponent(Animator).addClip(wingright)
+legAnimation.getComponent(Animator).addClip(inner_blink)
+legAnimation.getComponent(Animator).addClip(out_blink)
+
+branch1.looping = <b>true</b>
+branch1.play()
+
+branch2.looping = <b>true</b>
+branch2.play()
+
+branch3.looping = <b>true</b>
+branch3.play()
+
+branch4.looping = <b>true</b>
+branch4.play()
+
+branch5.looping = <b>true</b>
+branch5.play()
+
+branch6.looping = <b>true</b>
+branch6.play()
+
+branch7.looping = <b>true</b>
+branch7.play()
+
+branch8.looping = <b>true</b>
+branch8.play()
+
+branch9.looping = <b>true</b>
+branch9.play()
+
+axie1.looping = <b>true</b>
+axie1.play()
+
+bigroom.looping = <b>true</b>
+bigroom.play()
+
+smallroom.looping = <b>true</b>
+smallroom.play()
+
+mainbody.looping = <b>true</b>
+mainbody.play()
+
+boneMove.looping = <b>true</b>
+boneMove.play()
+
+wingleft.looping = <b>true</b>
+wingleft.play()
+
+wingright.looping = <b>true</b>
+wingright.play()
+
+inner_blink.looping = <b>true</b>
+inner_blink.play()
+
+out_blink.looping = <b>true</b>
+out_blink.play()
+
+engine.addEntity(legAnimation)</code></pre></div>
+<h4>The turning boards</h4>
+<p>One system turns all seven boards. Its <code>update</code> function runs on every frame and rotates each board by 0.1 degrees, four in one direction and three in the other.</p>
+<div class="code shut"><div class="bar"><span>board_rotate.ts</span><span class="n">131 lines</span><button type="button" class="ex" aria-expanded="false">Expand</button></div><pre tabindex="0"><code><b>export</b> <b>class</b> SimpleRotate <b>implements</b> ISystem {
+    update() {
+      <b>let</b> transform1 = board1.getComponent(Transform)
+      transform1.rotate(Vector3.Up(), 0.1)
+      <b>let</b> transform2 = board2.getComponent(Transform)
+      transform2.rotate(Vector3.Up(), 0.1)
+      <b>let</b> transform3 = board3.getComponent(Transform)
+      transform3.rotate(Vector3.Up(), 0.1)
+      <b>let</b> transform4 = board4.getComponent(Transform)
+      transform4.rotate(Vector3.Up(), 0.1)
+      <b>let</b> transform5 = board5.getComponent(Transform)
+      transform5.rotate(Vector3.Up(), -0.1)
+      <b>let</b> transform6 = board6.getComponent(Transform)
+      transform6.rotate(Vector3.Up(), -0.1)
+      <b>let</b> transform7 = board7.getComponent(Transform)
+      transform7.rotate(Vector3.Up(), -0.1)
+
+    }
+  }
+  engine.addSystem(<b>new</b> SimpleRotate())
+<b>let</b> board1 = <b>new</b> Entity()
+board1.addComponent(<b>new</b> GLTFShape(<i class="s">"models/monster_1/board_rotate1.glb"</i>))
+board1.addComponent(
+    <b>new</b> Transform({
+        position: <b>new</b> Vector3(11, 3.3, 23.5),
+        scale: <b>new</b> Vector3(1, 1, 1),
+        rotation: Quaternion.Euler(0,90,0)
+    })
+)
+board1.addComponent(
+    <b>new</b> OnPointerDown(() =&gt; {
+    openExternalURL(<i class="s">"https://medium.com/@articNFT/artic-loop-contest-winners-reveal-b32871e782e2"</i>)
+    })
+)
+engine.addEntity(board1)
+
+<b>let</b> board2 = <b>new</b> Entity()
+board2.addComponent(<b>new</b> GLTFShape(<i class="s">"models/monster_1/board_rotate2.glb"</i>))
+board2.addComponent(
+    <b>new</b> Transform({
+        position: <b>new</b> Vector3(15.2, 3.3, 25.25),
+        scale: <b>new</b> Vector3(1, 1, 1),
+        rotation: Quaternion.Euler(0,90,0)
+    })
+)
+board2.addComponent(
+    <b>new</b> OnPointerDown(() =&gt; {
+    openExternalURL(<i class="s">"https://medium.com/@articNFT/artic-loop-contest-winners-reveal-b32871e782e2"</i>)
+    })
+)
+engine.addEntity(board2)
+
+<b>let</b> board3 = <b>new</b> Entity()
+board3.addComponent(<b>new</b> GLTFShape(<i class="s">"models/monster_1/board_rotate3.glb"</i>))
+board3.addComponent(
+    <b>new</b> Transform({
+        position: <b>new</b> Vector3(19.42, 3, 25.25),
+        scale: <b>new</b> Vector3(1, 1, 1),
+        rotation: Quaternion.Euler(0,90,0)
+    })
+)
+board3.addComponent(
+    <b>new</b> OnPointerDown(() =&gt; {
+    openExternalURL(<i class="s">"https://medium.com/@articNFT/artic-loop-contest-winners-reveal-b32871e782e2"</i>)
+    })
+)
+engine.addEntity(board3)
+
+<b>let</b> board4 = <b>new</b> Entity()
+board4.addComponent(<b>new</b> GLTFShape(<i class="s">"models/monster_1/board_rotate4.glb"</i>))
+board4.addComponent(
+    <b>new</b> Transform({
+        position: <b>new</b> Vector3(8.6, 3, 22.4),
+        scale: <b>new</b> Vector3(1, 1, 1),
+        rotation: Quaternion.Euler(0,90,0)
+    })
+)
+board4.addComponent(
+    <b>new</b> OnPointerDown(() =&gt; {
+    openExternalURL(<i class="s">"https://medium.com/@articNFT/artic-loop-contest-winners-reveal-b32871e782e2"</i>)
+    })
+)
+engine.addEntity(board4)
+
+<b>let</b> board5 = <b>new</b> Entity()
+board5.addComponent(<b>new</b> GLTFShape(<i class="s">"models/monster_1/board_rotate5.glb"</i>))
+board5.addComponent(
+    <b>new</b> Transform({
+        position: <b>new</b> Vector3(21.8, 3.3, 6.68),
+        scale: <b>new</b> Vector3(1, 1, 1),
+        rotation: Quaternion.Euler(0,90,0)
+    })
+)
+board5.addComponent(
+    <b>new</b> OnPointerDown(() =&gt; {
+    openExternalURL(<i class="s">"https://medium.com/@articNFT/artic-loop-contest-winners-reveal-b32871e782e2"</i>)
+    })
+)
+engine.addEntity(board5)
+
+<b>let</b> board6 = <b>new</b> Entity()
+board6.addComponent(<b>new</b> GLTFShape(<i class="s">"models/monster_1/board_rotate6.glb"</i>))
+board6.addComponent(
+    <b>new</b> Transform({
+        position: <b>new</b> Vector3(17.63, 3.1, 5),
+        scale: <b>new</b> Vector3(1, 1, 1),
+        rotation: Quaternion.Euler(0,90,0)
+    })
+)
+board6.addComponent(
+    <b>new</b> OnPointerDown(() =&gt; {
+    openExternalURL(<i class="s">"https://medium.com/@articNFT/artic-loop-contest-winners-reveal-b32871e782e2"</i>)
+    })
+)
+engine.addEntity(board6)
+
+<b>let</b> board7 = <b>new</b> Entity()
+board7.addComponent(<b>new</b> GLTFShape(<i class="s">"models/monster_1/board_rotate7.glb"</i>))
+board7.addComponent(
+    <b>new</b> Transform({
+        position: <b>new</b> Vector3(13.53, 3.2, 5.55),
+        scale: <b>new</b> Vector3(1, 1, 1),
+        rotation: Quaternion.Euler(0,90,0)
+    })
+)
+board7.addComponent(
+    <b>new</b> OnPointerDown(() =&gt; {
+    openExternalURL(<i class="s">"https://medium.com/@articNFT/artic-loop-contest-winners-reveal-b32871e782e2"</i>)
+    })
+)
+engine.addEntity(board7)</code></pre></div>
+</div>
+<div class="full">
+<h3>Interaction</h3>
+<p>These parts wait for a visitor. Nothing happens until someone clicks.</p>
+<table><thead><tr><th>A click on</th><th>What happens</th></tr></thead><tbody>
+<tr><td>The button, or the lift</td><td>The lift rides up or down 6 meters</td></tr>
+<tr><td>Videos, ranks 1 to 3</td><td>The sound turns on or off</td></tr>
+<tr><td>Videos, ranks 4 to 15</td><td>The contest results open</td></tr>
+<tr><td>The seven boards</td><td>The contest results open</td></tr>
+</tbody></table>
+<h4>The lift</h4>
+<p>The button does not move the lift directly. It flips a switch in the code, Off or On, and the lift moves to match: On sends it up 6 meters, Off brings it back down, two seconds each way. The lift answers to a click too, because both controls flip the same switch.</p>
+<figure class="fig"><div class="sm"><button type="button" class="push">Press the button</button><span class="to" aria-hidden="true"></span><div class="sw" aria-live="polite"><span data-s="0">Off</span><span data-s="1">On</span></div><span class="to" aria-hidden="true"></span><div class="shaft" aria-hidden="true"><i></i><em>6 m</em><em>0 m</em></div></div><figcaption>Try it. A press in mid-ride turns the lift around from where it is.</figcaption></figure>
+<div class="code shut"><div class="bar"><span>movableEntity.ts<sup><a href="#note-1" id="ref-1" aria-label="Note 1">1</a></sup></span><span class="n">42 lines</span><button type="button" class="ex" aria-expanded="false">Expand</button></div><pre tabindex="0"><code><b>import</b> utils <b>from</b> <i class="s">"../node_modules/decentraland-ecs-utils/index"</i>;
+
+<b>export</b> <b>class</b> MovableEntity <b>extends</b> Entity{
+  <b>constructor</b>(
+    model: GLTFShape,
+    transform: TranformConstructorArgs,
+    deltaPosition: Vector3
+  ) {
+    <b>super</b>();
+    engine.addEntity(<b>this</b>);
+
+    <b>this</b>.addComponent(model);
+    <b>this</b>.addComponent(<b>new</b> Transform(transform));
+
+    <b>const</b> startPos = transform.position!;
+    <b>const</b> endPos = transform.position!.add(deltaPosition);
+
+    <b>this</b>.addComponent(
+      <b>new</b> utils.ToggleComponent(utils.ToggleState.Off, (value): <b>void</b> =&gt; {
+        <b>if</b>(value === utils.ToggleState.On) {
+          <b>this</b>.addComponentOrReplace(
+            <b>new</b> utils.MoveTransformComponent(
+              <b>this</b>.getComponent(Transform).position,
+              endPos,
+              2
+            )
+          )
+        } <b>else</b> {
+          <b>this</b>.addComponentOrReplace(
+            <b>new</b> utils.MoveTransformComponent(
+              <b>this</b>.getComponent(Transform).position,
+              startPos,
+              2
+            )
+          )
+        }
+
+    <b>this</b>.getComponent(AudioSource).playOnce();
+      })
+    );
+  }
+}</code></pre></div>
+<p>The two click handlers play the button animation and flip the switch.</p>
+<div class="code shut"><div class="bar"><span>game.ts, the lift and its button</span><span class="n">55 lines</span><button type="button" class="ex" aria-expanded="false">Expand</button></div><pre tabindex="0"><code><b>const</b> lift1 = <b>new</b> MovableEntity(
+  <b>new</b> GLTFShape(<i class="s">"models/monster_1/lift.glb"</i>),  <i class="c">// lift1.glb</i>
+  { position: <b>new</b> Vector3(16, 0, 16),
+    rotation: Quaternion.Euler(0,90,0)
+
+  },
+  <b>new</b> Vector3(0, 6.0, 0)
+);
+lift1.addComponent(<b>new</b> Animator())
+lift1
+  .getComponent(Animator)
+  .addClip(<b>new</b> AnimationState(<i class="s">"buttonpress"</i>, {looping: <b>false</b>}));
+  lift1.addComponent(<b>new</b> AudioSource(<b>new</b> AudioClip(<i class="s">"sounds/button.mp3"</i>)));
+
+lift1.addComponent( <i class="c">// When clicked, toggle position</i>
+  <b>new</b> OnClick((): <b>void</b> =&gt; {
+    lift1
+    .getComponent(Animator)
+    .getClip(<i class="s">"buttonpress"</i>)
+    .play();
+    buttonstay.getComponent(AudioSource).playOnce();
+
+    lift1.getComponent(utils.ToggleComponent).toggle();
+
+  })
+);
+engine.addEntity(lift1)
+
+<b>const</b> buttonstay = <b>new</b> Entity();
+engine.addEntity(buttonstay);
+buttonstay.addComponent(<b>new</b> GLTFShape(<i class="s">"models/monster_1/buttonstay.glb"</i>))
+buttonstay.addComponent(
+  <b>new</b> Transform({
+    position: <b>new</b> Vector3(16, 0, 16),
+    rotation: Quaternion.Euler(0,90,0)
+  })
+)
+buttonstay.addComponent(<b>new</b> Animator())
+buttonstay
+  .getComponent(Animator)
+  .addClip(<b>new</b> AnimationState(<i class="s">"buttonstay"</i>, {looping: <b>false</b>}));
+buttonstay.addComponent(<b>new</b> AudioSource(<b>new</b> AudioClip(<i class="s">"sounds/button.mp3"</i>)));
+
+buttonstay.addComponent( <i class="c">// When clicked, toggle position</i>
+  <b>new</b> OnClick((): <b>void</b> =&gt; {
+    buttonstay
+    .getComponent(Animator)
+    .getClip(<i class="s">"buttonstay"</i>)
+    .play();
+    buttonstay.getComponent(AudioSource).playOnce();
+
+    lift1.getComponent(utils.ToggleComponent).toggle();
+  })
+);
+engine.addEntity(lift1)</code></pre></div>
+</div>
+<div class="full">
+<h3>Video streaming</h3>
+<p>The nine videos are stored on IPFS, a public file network with no single owner, and hosted there through a service called Pinata. The scene streams each video from Pinata’s web address when a visitor arrives. Each video becomes a texture on a flat screen. Every video starts muted. This file is the first of the nine; the others follow the same steps.</p>
+<div class="code shut"><div class="bar"><span>loop_1.ts</span><span class="n">39 lines</span><button type="button" class="ex" aria-expanded="false">Expand</button></div><pre tabindex="0"><code><b>const</b> myVideoClip = <b>new</b> VideoClip(
+    <i class="s">"https://gateway.pinata.cloud/ipfs/QmaVfYfmjutoin8MzwiacfYhe8SUrwL4gL2YPChhFDkTw6/loop_1_new.mp4"</i>
+
+  )
+
+  <b>const</b> myVideoTexture = <b>new</b> VideoTexture(myVideoClip)
+
+  <b>const</b> myMaterial = <b>new</b> Material()
+  myMaterial.albedoTexture = myVideoTexture
+  myMaterial.roughness = 1
+  myMaterial.specularIntensity = 0
+  myMaterial.metallic = -1
+
+  <b>const</b> screen = <b>new</b> Entity()
+  screen.addComponent(<b>new</b> PlaneShape())
+  screen.addComponent(
+    <b>new</b> Transform({
+      position: <b>new</b> Vector3(8, 9.5, 16),
+      scale: <b>new</b> Vector3(2.2, 2.2, 2.2),
+      rotation: Quaternion.Euler(0,270,0)
+    })
+  )
+  screen.addComponent(myMaterial)
+  screen.addComponent(
+    <b>new</b> OnPointerDown(() =&gt; {
+      <b>if</b>(myVideoTexture.volume != 0){
+        myVideoTexture.volume = 0
+
+      } <b>else</b> {myVideoTexture.volume = 0.5
+
+      }
+    })
+  )
+  engine.addEntity(screen)
+
+  myVideoTexture.loop = <b>true</b>
+  myVideoTexture.volume = 0
+  myVideoTexture.play()
+  myVideoTexture.seekTime(0)</code></pre></div>
+</div>
+<div class="full">
+<h3>What could be improved</h3>
+<ul class="plain">
+<li>Nine nearly identical video files could be one function and a list.</li>
+<li>All nine videos play at once. Each could play only when a visitor is near.</li>
+<li>The boards turn a fixed step per frame, so their speed depends on the computer. Using elapsed time would fix that.</li>
+<li>The videos all load through one address, Pinata’s. A second source would keep them playing if it fails.</li>
+<li>The lift moves only in the browser of the visitor who clicked, so two visitors can see it at different heights. Sending each click to everyone would keep them in step.</li>
+<li>The scene could move to SDK 7.</li>
+</ul>
+</div>
+</section>
+<footer class="end">
+<p>All source code is on <a href="https://github.com/Cornelia1425/axiebitat-gallery">GitHub</a>.</p>
+<p id="note-1">Note 1. The <code>MovableEntity</code> class is adapted from the <a href="https://github.com/HardlyDifficult/dcl-escape-room-tutorial">Decentraland escape room tutorial</a> by HardlyDifficult, MIT License.</p>
+<p class="c">The work was completed in 2021. Yiran organized the files and wrote this page in 2026.</p>
+<p>© Yiran Shu. All rights reserved.</p>
+</footer>
+</main>
+</div>
+<dialog aria-label="Drawing"><button type="button" class="shut-it">Close</button><img alt=""></dialog>
+<script>
+{
+const X=z=>(16.3-z)*48, Y=y=>(26.6-y)*48;
+const dot=(z,y,t,c,r=30)=>`<circle cx="${X(z)}" cy="${Y(y)}" r="${r}" class="${c}" ${c==='board'?'style="fill:#fff;stroke:#161616;stroke-width:7"':''}/>${t?`<text x="${X(z)}" y="${Y(y)+1}">${t}</text>`:''}`;
+document.getElementById('route').innerHTML=[[-13,2.2,'A'],[-1.7,5.4,'B'],[8.3,9.6,'C'],[5.6,17.2,'D'],[-7.6,9,'E'],[-3.6,19.4,'F']].map(p=>dot(...p,'')).join('');
+// Positions from the TypeScript source, turned into the section's axes (world x minus 16, height); x grows to the left, as seen from this side.
+document.getElementById('works').innerHTML=
+ [[11,3.3],[15.2,3.3],[19.42,3],[8.6,3],[21.8,3.3],[17.63,3.1],[13.53,3.2]].map(([x,y])=>dot(x-16,y,'','board',17)).join('')+
+ [[24.86,17.25],[22.62,18.9],[21.72,17.3],[17.6,18],[19.85,16.4],[19.44,18.85]].map(([x,y])=>dot(x-16,y,'','',17)).join('')+
+ [[8,9.5,1],[22.5,6,2],[8,18,3]].map(([x,y,n])=>dot(x-16,y,n,'hot')).join('');
+
+// ---- cube menu: turn it by hand and it stays where it is left. Clicking a face brings that face to the front. The face of the section being read is the lit one. Opposite faces carry the same label.
+const wireNav=document.querySelector('.wire'),nodes=[...wireNav.querySelectorAll('.nd')];let wdraw=()=>{},wake2=()=>{};
+const cube=document.querySelector('.cube'),c3=cube.querySelector('.c3'),faces=[...c3.children];
+const mul=([a,b,c,d],[e,f,g,h])=>[d*e+a*h+b*g-c*f,d*f-a*g+b*h+c*e,d*g+a*f-b*e+c*h,d*h-a*e-b*f-c*g],inv=([a,b,c,d])=>[-a,-b,-c,d];
+const rot=(x,y,z)=>{const a=Math.hypot(x,y,z);if(a<1e-9)return[0,0,0,1];const s=Math.sin(a/2)/a;return[x*s,y*s,z*s,Math.cos(a/2)]};
+const mat=([x,y,z,w])=>[1-2*(y*y+z*z),2*(x*y+z*w),2*(x*z-y*w),2*(x*y-z*w),1-2*(x*x+z*z),2*(y*z+x*w),2*(x*z+y*w),2*(y*z-x*w),1-2*(x*x+y*y)];
+const m3=q=>{const m=mat(q);return`matrix3d(${m[0]},${m[1]},${m[2]},0,${m[3]},${m[4]},${m[5]},0,${m[6]},${m[7]},${m[8]},0,0,0,0,1)`};
+const H=Math.PI/2,tilt=mul(rot(-.42,0,0),rot(0,-.56,0));
+const seat=[[0,0],[0,H],[H,0],[0,2*H],[0,-H],[-H,0]].map(([x,y])=>rot(x,y,0)),rest=seat.map(q=>mul(tilt,inv(q)));
+faces.forEach((f,i)=>f.style.transform=m3(seat[i])+' translateZ(calc(var(--e)/2))');
+let S=rest[0],goal=0,held=null,moved=false,raf=0,then=0,cur=0,path=null,lock=0;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const gap=(T,Q)=>{let e=mul(T,inv(Q));if(e[3]<0)e=e.map(v=>-v);const s=Math.hypot(e[0],e[1],e[2]);if(s<1e-7)return[0,0,0];const a=2*Math.atan2(s,e[3])/s;return[e[0]*a,e[1]*a,e[2]*a]};
+const near=set=>set.reduce((a,i)=>Math.hypot(...gap(rest[i],S))<Math.hypot(...gap(rest[a],S))?i:a);
+const draw=()=>{
+ c3.style.transform=m3(S);const dark=document.documentElement.dataset.t!=='light';
+ faces.forEach((f,i)=>{const m=mat(mul(S,seat[i])),l=Math.max(0,-.35*m[6]-.75*m[7]+.56*m[8]),on=i%3===Math.max(0,cur),v=Math.round(dark?(on?150+95*l:20+44*l):(on?18+40*l:206+46*l));const red=document.documentElement.dataset.m==='redcube';f.style.background=red?(on?'color-mix(in srgb,var(--red) 16%,var(--bg))':'var(--bg)'):`rgb(${v},${v},${v})`;f.style.color=red?'var(--red)':on===dark?'#111':'#eee'});
+};
+const step=t=>{
+ const dt=Math.min(.05,(t-then)/1000);then=t;raf=0;if(!path||held)return;
+ path.t+=dt;const u=Math.min(1,path.t/1.1),a=soft(u);S=mul(rot(...path.v.map(v=>v*a)),path.S);
+ if(u>=1){S=rest[goal];path=null}
+ draw();if(path)raf=requestAnimationFrame(step);
+};
+const wake=()=>{if(!raf){then=performance.now();raf=requestAnimationFrame(step)}};
+// starts and stops gently
+const soft=u=>u*u*u*(u*(6*u-15)+10);
+const go=n=>{
+ if(goal===n&&(path||!raf))return;goal=n;
+ const v=gap(rest[n],S);if(Math.hypot(...v)<.001)return;
+ if(calm.matches){S=rest[n];path=null;draw();return}
+ path={S,v,t:0};wake();
+};
+const spy=i=>{if(performance.now()<lock)return;cur=i;[faces,nodes].forEach(set=>set.forEach((f,n)=>n%3===Math.max(0,i)?f.setAttribute('aria-current','true'):f.removeAttribute('aria-current')));draw();wake2()};
+cube.addEventListener('pointerdown',e=>{if(e.button)return;held={x:e.clientX,y:e.clientY,t:e.timeStamp};moved=false;path=null;cube.classList.add('held')});
+addEventListener('pointermove',e=>{
+ if(!held)return;const dx=e.clientX-held.x,dy=e.clientY-held.y;if(!moved&&Math.hypot(dx,dy)<4)return;moved=true;
+ const r=56,v=[-dy/r,dx/r,0];S=mul(rot(...v),S);
+ S=S.map((q,_,a)=>q/Math.hypot(...a));held={x:e.clientX,y:e.clientY,t:e.timeStamp};draw();
+});
+const drop=e=>{if(!held)return;held=null;cube.classList.remove('held');goal=-1};
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+cube.addEventListener('dragstart',e=>e.preventDefault());
+faces.forEach((f,i)=>{f.addEventListener('click',e=>{e.preventDefault();if(moved&&e.detail)return;goal=-1;go(i);cur=i%3;draw();lock=performance.now()+1600;setTimeout(mark,1650);document.querySelector(f.hash).scrollIntoView();history.replaceState(null,'',f.hash)});f.addEventListener('focus',()=>{if(f.matches(':focus-visible'))go(near([i%3,i%3+3]))})});
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-t','data-m']});draw();
+
+// ---- red line menus, in the language of the home page's control center. Pyramid: the hub is the tip (home), the three corners are the sections. Layers: the hub icon itself, one sheet per section.
+{
+ const el=wireNav,svg=el.querySelector('svg'),hub=el.querySelector('.hub'),mode=()=>document.documentElement.dataset.m;
+ const CX=97,CY=86,F=520,A=i=>i*2*Math.PI/3,V=[0,1,2].map(i=>[55*Math.sin(A(i)),21,55*Math.cos(A(i))]),TIP=[0,-34,0];
+ const poses=[0,1,2].map(i=>mul(rot(-.5,0,0),rot(0,-A(i),0))),flat=mul(rot(-.62,0,0),rot(0,Math.PI/4,0));
+ let Q={tetra:poses[0],layers:flat},out=[1,0,0],hold=null,drag=false,mv=null,raf=0,t0=0;
+ const P=([x,y,z],q)=>{const m=mat(q),X=m[0]*x+m[3]*y+m[6]*z,Y=m[1]*x+m[4]*y+m[7]*z,Z=m[2]*x+m[5]*y+m[8]*z,s=F/(F-Z);return[CX+X*s,CY+Y*s,Z]};
+ const at=(e,x,y)=>e.style.transform=`translate(${x.toFixed(2)}px,${y.toFixed(2)}px)`;
+ // Each label looks for the spot around its corner that crosses no line, circle or other label, preferring the outer side and the spot it already has.
+ const text=[...nodes,hub].map(n=>n.querySelector('b')),lab=[null,null,null,null];let settling=false,lo=-30,hi=200;
+ // room for labels: from the window edge to a clear gap before the text column
+ const room=()=>{const x=el.getBoundingClientRect().left;lo=6-x;hi=document.querySelector('main').getBoundingClientRect().left-x-34};
+ addEventListener('resize',()=>{room();wake2()});
+ const place=(p,h,on)=>{
+  const all=[...p,h],mx=all.reduce((a,v)=>a+v[0],0)/4,my=all.reduce((a,v)=>a+v[1],0)/4,done=[],pts=[];settling=false;
+  for(let a=0;a<4;a++)for(let c=a+1;c<4;c++)for(let u=0;u<=20;u++)pts.push([all[a][0]+(all[c][0]-all[a][0])*u/20,all[a][1]+(all[c][1]-all[a][1])*u/20]);
+  for(const i of[on,3,...[0,1,2].filter(k=>k!==on)]){
+   const w=text[i].offsetWidth/2+3,k=text[i].offsetHeight/2+1,at0=all[i],gapR=i===3?19:12,o=Math.atan2(at0[1]-my,at0[0]-mx),L=lab[i];let best=null;
+   for(let s=0;s<24;s++){
+    const t=s*Math.PI/12,x=Math.cos(t)*(w+gapR),y=Math.sin(t)*(k+gapR),X=at0[0]+x,Y=at0[1]+y,turn=a=>Math.abs(Math.atan2(Math.sin(t-a),Math.cos(t-a)));
+    let c=turn(o)*1.6+(L?turn(L.t)*1.2:0)+Math.max(0,lo-(X-w))*2+Math.max(0,X+w-hi)*2;
+    for(const q of pts)if(Math.abs(q[0]-X)<w&&Math.abs(q[1]-Y)<k)c+=4;
+    all.forEach((q,n)=>{if(n!==i){const R=n===3?20:11;if(Math.abs(q[0]-X)<w+R&&Math.abs(q[1]-Y)<k+R)c+=16}});
+    for(const d of done)if(Math.abs(d[0]-X)<w+d[2]&&Math.abs(d[1]-Y)<k+d[3])c+=26;
+    if(!best||c<best.c)best={c,x,y,t,X,Y};
+   }
+   done.push([best.X,best.Y,w,k]);
+   if(!L)lab[i]={x:best.x,y:best.y,t:best.t};else{const e=calm.matches?1:.2;L.x+=(best.x-L.x)*e;L.y+=(best.y-L.y)*e;L.t=best.t;if(Math.hypot(best.x-L.x,best.y-L.y)>.4)settling=true;else{L.x=best.x;L.y=best.y}}
+  }
+ };
+ wdraw=()=>{
+  if(lo===-30)room();const k=mode();if(k!=='tetra'&&k!=='layers')return;const q=Q[k],on=Math.max(0,cur);
+  if(k==='tetra'){
+   const p=V.map(v=>P(v,q)),h=P(TIP,q),seg=(a,b,hot)=>{const z=(a[2]+b[2])/2;return`<path class="${hot?'on':''}" d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke-opacity="${hot?1:Math.max(.22,.6+z/130)}"/>`};
+   svg.innerHTML=[[0,1],[1,2],[2,0]].map(([a,b])=>seg(p[a],p[b])).join('')+p.map((a,i)=>seg(a,h,i===on)).join('');
+   at(hub,h[0],h[1]);hub.style.zIndex=Math.round(h[2])+200;place(p,h,on);text[3].style.left=lab[3].x+14.5+'px';text[3].style.top=lab[3].y+14.5+'px';
+   nodes.forEach((n,i)=>{at(n,p[i][0],p[i][1]);n.style.zIndex=Math.round(p[i][2])+200;n.style.color=i===on?'':`color-mix(in srgb,var(--red) ${Math.round(Math.max(60,84+p[i][2]/4))}%,var(--bg))`;text[i].style.left=lab[i].x+'px';text[i].style.top=lab[i].y+'px'});
+  }else{
+   const s=[0,1,2].map(i=>{const o=out[i]*-15,y=(i-1)*42;return[[-32,-32],[32,-32],[32,32],[-32,32]].map(([x,z])=>P([x+o*.7,y,z+o*.7],q))});
+   const shift=-40;svg.innerHTML=[2,1,0].map(i=>`<polygon data-i="${i}" class="${i===on?'on':''}" points="${s[i].map(p=>(p[0]+shift)+','+p[1]).join(' ')}" fill="${i===on?'color-mix(in srgb,var(--red) 30%,var(--bg))':'color-mix(in srgb,var(--red) 5%,var(--bg))'}" stroke-opacity="${i===on?1:.6}"/>`).join('');
+   nodes.forEach((n,i)=>{at(n,112,s[i].reduce((a,p)=>a+p[1],0)/4);n.style.color=i===on?'':'color-mix(in srgb,var(--red) 75%,var(--bg))';n.style.zIndex=1;const b=n.querySelector('b');});
+  }
+ };
+ const tick=t=>{raf=0;const dt=Math.min(.05,(t-t0)/1000);t0=t;let more=false;
+  if(mv){mv.t+=dt;const u=Math.min(1,mv.t/1.1);Q.tetra=mul(rot(...mv.v.map(v=>v*soft(u))),mv.S);if(u>=1)mv=null;else more=true}
+  out=out.map((o,i)=>{const w=i===Math.max(0,cur)?1:0,n=o+(w-o)*(1-Math.exp(-dt*7));if(Math.abs(w-n)>.003)more=true;return Math.abs(w-n)>.003?n:w});
+  wdraw();if(more||settling)raf=requestAnimationFrame(tick)};
+ wake2=()=>{if(calm.matches){out=[0,1,2].map(i=>+(i===Math.max(0,cur)));if(mv)Q.tetra=mul(rot(...mv.v),mv.S);mv=null;wdraw()}else if(!raf){t0=performance.now();raf=requestAnimationFrame(tick)}};
+ const pick=i=>{el.classList.add('still');cur=i;[faces,nodes].forEach(set=>set.forEach((f,n)=>n%3===i?f.setAttribute('aria-current','true'):f.removeAttribute('aria-current')));mv={S:Q.tetra,v:gap(poses[i],Q.tetra),t:0};wake2();lock=performance.now()+1600;setTimeout(mark,1650);const a=nodes[i].hash;document.querySelector(a).scrollIntoView();history.replaceState(null,'',a)};
+ nodes.forEach((n,i)=>n.addEventListener('click',e=>{e.preventDefault();if(!(drag&&e.detail))pick(i)}));
+ hub.addEventListener('click',e=>{if(drag&&e.detail)e.preventDefault()});
+ svg.addEventListener('click',e=>{const i=e.target.dataset?.i;if(i&&!drag)pick(+i)});
+ // after a click the shape turns under the pointer: ignore hover until the pointer itself moves
+ let seen=null;el.addEventListener('pointermove',e=>{if(seen&&Math.hypot(e.screenX-seen[0],e.screenY-seen[1])>3)el.classList.remove('still');if(!seen||!el.classList.contains('still'))seen=[e.screenX,e.screenY]});el.addEventListener('pointerleave',()=>el.classList.remove('still'));
+ el.addEventListener('dragstart',e=>e.preventDefault());
+ el.addEventListener('pointerdown',e=>{if(e.button)return;hold=[e.clientX,e.clientY];drag=false;mv=null;el.classList.add('held')});
+ addEventListener('pointermove',e=>{if(!hold)return;const dx=e.clientX-hold[0],dy=e.clientY-hold[1];if(!drag&&Math.hypot(dx,dy)<4)return;drag=true;const k=mode();let q=mul(rot(-dy/62,dx/62,0),Q[k]);const l=Math.hypot(...q);Q[k]=q.map(v=>v/l);hold=[e.clientX,e.clientY];wake2()});
+ const end=()=>{hold=null;el.classList.remove('held')};addEventListener('pointerup',end);addEventListener('pointercancel',end);
+ new MutationObserver(()=>wdraw()).observe(document.documentElement,{attributes:true,attributeFilter:['data-t','data-m']});
+}
+
+// ---- 3D model
+{
+ const v=document.querySelector('.view'),bar=v.closest('figure').querySelector('input');let api=null,hov=false,going=false;
+ const load=async()=>{if(going)return;going=true;try{const{start}=await import('./js/view.js');api=await start(v,{still:matchMedia('(prefers-reduced-motion:reduce)').matches});api.onChange=x=>bar.value=x*100;api.set(bar.value/100);api.shade(document.querySelector('.shade [aria-pressed=true]').dataset.k);v.classList.add('on');window.axie=api}catch(e){console.warn(e);v.querySelector('img').style.opacity=1}};
+ new IntersectionObserver(([x],o)=>{if(x.isIntersecting){o.disconnect();load()}},{rootMargin:'600px'}).observe(v);
+ bar.addEventListener('input',()=>api?.set(bar.value/100));
+ // full screen; where the browser refuses it (some phones, some frames) the stage fills the window instead
+ const stage=v.parentElement,full=v.querySelector('.fs'),icon=full.querySelector('path'),IN='M1 6V1h5M12 1h5v5M17 12v5h-5M6 17H1v-5',OUT='M6 1v5H1M17 6h-5V1M12 17v-5h5M1 12h5v5';
+ let keep=0;const big=on=>{if(on===stage.classList.contains('big'))return;if(on){keep=scrollY;stage.parentElement.style.minHeight=stage.offsetHeight+'px'}stage.classList.toggle('big',on);document.documentElement.style.overflow=on?'hidden':'';icon.setAttribute('d',on?OUT:IN);full.ariaLabel=full.title=on?'Exit full screen':'Full screen';if(on)v.focus({preventScroll:true});else{stage.parentElement.style.minHeight='';scrollTo({top:keep,behavior:'instant'});v.blur()}};
+ full.addEventListener('pointerdown',e=>e.stopPropagation());
+ full.addEventListener('click',()=>{const on=!stage.classList.contains('big');if(on){big(true);stage.requestFullscreen?.().catch(()=>{})}else{if(document.fullscreenElement)document.exitFullscreen();big(false)}});
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)big(false)});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&stage.classList.contains('big')&&!document.fullscreenElement)big(false)});
+ const looks=[...document.querySelectorAll('.shade button')];looks.forEach((e,i)=>e.addEventListener('click',()=>{looks.forEach(o=>o.setAttribute('aria-pressed',o===e));api?.shade(e.dataset.k)}));new MutationObserver(()=>api?.shade(document.querySelector('.shade [aria-pressed=true]').dataset.k)).observe(document.documentElement,{attributes:true,attributeFilter:['data-t']});
+ document.querySelector('.reset').addEventListener('click',()=>{bar.value=0;api?.set(0);api?.reset()});
+ const K={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d'};
+ v.addEventListener('pointerenter',()=>hov=true);v.addEventListener('pointerleave',()=>{hov=false;if(document.activeElement!==v)api?.stop()});v.addEventListener('blur',()=>api?.stop());v.addEventListener('pointerdown',()=>v.focus({preventScroll:true}));
+ addEventListener('keydown',e=>{const k=K[e.code];if(!k||!api||e.metaKey||e.ctrlKey||e.altKey||!(document.activeElement===v||(hov&&e.code.startsWith('Key'))))return;e.preventDefault();api.press(k,true)});
+ addEventListener('keyup',e=>{const k=K[e.code];if(k)api?.press(k,false)});addEventListener('blur',()=>api?.stop());v.addEventListener('keydown',e=>{if(e.key==='Escape')v.blur()});
+}
+
+const links=[...document.querySelectorAll('.side li a')],secs=links.map(a=>document.querySelector(a.hash));
+const mark=()=>{
+ let on=secs.findLastIndex(s=>s.getBoundingClientRect().top<innerHeight*.35);
+ if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)on=secs.length-1;
+ links.forEach((a,i)=>i===on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+ spy(on);
+};
+addEventListener('scroll',mark,{passive:true});addEventListener('resize',mark);mark();
+
+document.querySelectorAll('.ex').forEach(b=>b.addEventListener('click',()=>{
+ const c=b.closest('.code'),shut=c.classList.toggle('shut');b.setAttribute('aria-expanded',!shut);b.textContent=shut?'Expand':'Collapse';
+ if(shut&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:'start'});mark();
+}));
+
+const lamp=document.querySelector('.lamp'),root=document.documentElement,say=()=>{const on=root.dataset.t==='light';lamp.setAttribute('aria-checked',on);lamp.querySelector('span').textContent=on?'ON':'OFF'};
+lamp.addEventListener('click',()=>{root.dataset.t=root.dataset.t==='dark'?'light':'dark';try{localStorage.setItem('axie-theme',root.dataset.t)}catch{}say()});say();
+const totop=document.querySelector('.totop'),far=()=>totop.classList.toggle('on',scrollY>300);totop.addEventListener('click',()=>{scrollTo({top:0});history.replaceState(null,'',location.pathname+location.search)});addEventListener('scroll',far,{passive:true});far();
+
+// the lift, as in movableEntity.ts: a press flips the state, and the state starts a two-second move from wherever the platform is
+{const car=document.querySelector('.shaft i'),spans=[...document.querySelectorAll('.sw span')];let on=0,at=0,run=0;const set=()=>{spans.forEach((e,i)=>e.classList.toggle('is',i===on));car.style.bottom=at*88+'px'};set();
+document.querySelector('.push').addEventListener('click',()=>{on=1-on;const from=at,t0=performance.now(),id=++run;const go=t=>{if(id!==run)return;const u=Math.min(1,Math.max(0,(t-t0)/2000));at=from+(on-from)*u;set();if(u<1)requestAnimationFrame(go)};requestAnimationFrame(go)})}
+
+const box=document.querySelector('dialog'),big=box.querySelector('img');
+document.querySelectorAll('.zoom').forEach(b=>b.addEventListener('click',()=>{const i=b.querySelector('img');big.src=i.src;big.alt=i.alt;box.showModal()}));
+// maps open with their labels, which are drawn over the picture
+{const track=document.createElement('div'),cap=document.createElement('span'),maps=[...document.querySelectorAll('button.m')];track.className='track';cap.className='cap';
+const arrow=(d,name)=>{const b=document.createElement('button');b.type='button';b.className='ar '+(d<0?'prev':'next');b.setAttribute('aria-label',name);b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d<0?'M15 4 7 12l8 8':'M9 4l8 8-8 8'}"/></svg>`;b.addEventListener('click',()=>go(at+d));return b};
+const prev=arrow(-1,'Previous map'),next=arrow(1,'Next map');let at=0,rest;
+box.prepend(cap);box.append(track,prev,next);
+const show=()=>{cap.textContent=maps[at].parentNode.querySelector('figcaption').textContent.replace(/^[0-9]+[.] /,`${at+1} / ${maps.length}  `);prev.hidden=at===0;next.hidden=at===maps.length-1;if(document.activeElement===document.body||document.activeElement.hidden)(prev.hidden?next:prev).focus({focusVisible:false})};
+const go=(n,jump)=>{at=Math.max(0,Math.min(maps.length-1,n));show();track.scrollTo({left:at*track.clientWidth,behavior:jump||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})};
+maps.forEach((b,n)=>b.addEventListener('click',()=>{
+ track.replaceChildren(...maps.map(m=>{const d=document.createElement('div');d.className='m';d.append(...[...m.childNodes].map(c=>c.cloneNode(true)));if(m.dataset.big){const l=new Image();l.onload=()=>d.querySelector('img').src=l.src;l.src=m.dataset.big}return d}));
+ box.classList.add('map');box.setAttribute('aria-label','Maps of the site');box.showModal();go(n,1)}));
+// a swipe or two-finger scroll moves the maps too, so read the position back once it settles
+track.addEventListener('scroll',()=>{clearTimeout(rest);rest=setTimeout(()=>{if(box.open&&track.clientWidth){at=Math.round(track.scrollLeft/track.clientWidth);show()}},120)},{passive:true});
+addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&box.open&&box.classList.contains('map')){e.preventDefault();go(at+d)}});
+addEventListener('resize',()=>{if(box.open&&box.classList.contains('map'))go(at,1)});
+box.addEventListener('close',()=>{box.classList.remove('map');box.setAttribute('aria-label','Drawing');track.replaceChildren()});
+box.addEventListener('click',e=>{if(box.classList.contains('map')?e.target===box||e.target.classList.contains('shut-it'):e.target!==big)box.close()});}
+}
+</script>
+</body>
+</html>
