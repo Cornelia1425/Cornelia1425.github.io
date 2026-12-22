@@ -226,7 +226,7 @@ async function boot(){
     const response=await fetch('./projects.json');if(!response.ok)throw new Error('Project data unavailable');
     projects=await response.json();translate();readHash();
     try{
-      const {createSpatialCollection}=await import('./scene.js?v=axb1');
+      const {createSpatialCollection}=await import('./scene.js?v=axb3');
       spatial=createSpatialCollection({
         container:$('#scene'),projects,onOpen:activateProject,onHover,onLayerChange(id){updateLayer(id);writeLayerHash(id);},onOrbitChange:updateOrbit,onUnavailable:unavailable,
         getNavigationRight:()=>$('.layer-nav').getBoundingClientRect().right,
