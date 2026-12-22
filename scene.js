@@ -351,7 +351,7 @@ export function createSpatialCollection({container,projects,getNavigationRight,o
       if(target?.type==='card')onOpen(target.item.card.project.id,target.item.card.imageIndex);
       else if(target?.type==='layer'){
         // First click on a title opens that layer. A second click, once it is open,
-        // follows the title's own link (only Axie Gallery has one).
+        // follows the title's own link (only Axiebitat has one).
         const layer=target.item.layer;
         if(layer.url&&layerId===layer.id)window.open(layer.url,'_blank','noopener,noreferrer');
         else setLayer(layer.id);
