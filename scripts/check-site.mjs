@@ -42,6 +42,7 @@ assert(spatialScene.includes("if(layer.url)location.assign(layer.url)") && spati
 assert(read('layout.js').includes("url:'./axiebitat/'") && spatialScene.includes("location.assign('./axiebitat/')"), 'The Axiebitat title and model must lead to /axiebitat/');
 for (const file of ['axiebitat/index.html', 'axiebitat/js/view.js', 'axiebitat-model.js', ...['body', 'anim', 'lift', 'button', 'link', 'board'].map(name => `axiebitat/model/${name}.glb`)]) exists(file);
 assert(read('axiebitat/index.html').includes('goatcounter'), 'The Axiebitat page must keep the visitor counter');
+assert(readFileSync(join(root, 'src/pages/AxieGallery.tsx'), 'utf8').includes('href="/axiebitat/"'), 'The 2D Axiebitat page must link to the project page');
 assert(spatialScene.includes("glowContext.fillStyle='#fff'") && !spatialScene.includes('glowContext.shadowBlur') && spatialScene.includes('heading.glow.material.opacity=.22'), '3D layer title hover must brighten subtly without a broad glow');
 assert(spatialScene.includes("const label=textPlane(card.project.title"), '3D image labels must show the project title');
 assert(spatialCss.includes('width:min(420px,calc(100vw - 20px))') && spatialCss.includes('flex-direction:column') && spatialCss.includes('margin-bottom:8px;font-size:13px') && spatialCss.includes('text-align:left'), '3D image tooltips must support title and description with flexible layout');

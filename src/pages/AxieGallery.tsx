@@ -40,6 +40,9 @@ const AxieGallery: React.FC = () => {
   return (
     <div className="page-template axie-gallery-page">
       <div className="axie-gallery-inner">
+        <p className="axie-gallery-link">
+          <a href="/axiebitat/">Read the full project: story, design and engineering</a>
+        </p>
         <div className="axie-gallery-stack" role="list">
           <div className="axie-gallery-video-wrap" role="listitem">
             <iframe
