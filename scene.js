@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { CARD, LAYER_HEADING, ROOM_GRID, archiveViewport, buildLayout, coverWindow, fitView, headingBounds, roomBounds } from './layout.js';
+import { loadAxiebitat } from './axiebitat-model.js?v=axb1';
+import { CARD, LAYER_HEADING, ROOM_GRID, archiveViewport, buildLayout, coverWindow, fitView, headingBounds, roomBounds, MODEL_SPOT } from './layout.js?v=axb1';
 
 export function createSpatialCollection({container,projects,getNavigationRight,onOpen,onHover,onLayerChange,onOrbitChange,onProgress,onUnavailable,onCamera}) {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -63,7 +64,9 @@ export function createSpatialCollection({container,projects,getNavigationRight,o
   const wallMaterial=new THREE.MeshBasicMaterial({color:0x000000,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
   for(let axis=0;axis<3;axis++)for(const side of [-1,1]){
     const [u,v]=[0,1,2].filter(index=>index!==axis);
-    const fixed=side<0?room.min[axis]:room.max[axis], positions=[];
+    // The front wall is only seen from behind the images. It stands far away, so that view stays open.
+    // The right wall is two cells further out, which leaves five cells on each side of the Axiebitat model.
+    const fixed=side<0?room.min[axis]:room.max[axis]+[2,0,30][axis]*room.step, positions=[];
     const uMin=Math.floor((room.center[u]-ROOM_GRID.extent)/room.step)*room.step;
     const uMax=Math.ceil((room.center[u]+ROOM_GRID.extent)/room.step)*room.step;
     const vMin=Math.floor((room.center[v]-ROOM_GRID.extent)/room.step)*room.step;
@@ -124,6 +127,34 @@ export function createSpatialCollection({container,projects,getNavigationRight,o
       grid.visible=wall.visible=facing>0;
       grid.material.uniforms.uOpacity.value=ROOM_GRID.opacity*THREE.MathUtils.smoothstep(facing,0,.06);
     }
+  }
+
+  // The Axiebitat building appears in front of its images, only inside the Axiebitat layer.
+  // It stands still and whole; a click opens the project page.
+  const MODEL={size:MODEL_SPOT.size,x:MODEL_SPOT.x,y:room.min[1]+.04,z:MODEL_SPOT.z,turn:-Math.PI/2};
+  let monster=null,monsterHover=false,monsterAsked=false,shown=0,orbitBefore=false;
+  function loadMonster(){
+    if(monsterAsked)return;monsterAsked=true;
+    scene.add(new THREE.HemisphereLight(0xffffff,0x8a90a0,1.75));
+    const sun=new THREE.DirectionalLight(0xffffff,1.55);sun.position.set(-14,34,24);scene.add(sun);
+    loadAxiebitat().then(model=>{
+      const holder=new THREE.Group();holder.position.set(MODEL.x,MODEL.y,MODEL.z);holder.rotation.y=MODEL.turn;holder.add(model.group);
+      // The lowest point of the site rests on the floor grid.
+      model.group.updateMatrixWorld(true);model.group.position.y=-model.floor;holder.visible=false;
+      const unseen=new THREE.MeshBasicMaterial({visible:false});
+      const body=new THREE.Mesh(new THREE.CylinderGeometry(12,12,20,16),unseen),land=new THREE.Mesh(new THREE.BoxGeometry(32,5,32),unseen);
+      body.position.y=17;land.position.y=2.5;holder.add(body,land);
+      groups.get('digital').add(holder);monster={model,holder,targets:[body,land]};requestRender();
+    }).catch(error=>console.warn('Axiebitat model unavailable:',error.message));
+  }
+  function updateMonster(delta){
+    if(!monster)return;
+    const want=layerId==='digital'?1:0;
+    if(shown!==want){shown=reducedMotion?want:THREE.MathUtils.clamp(shown+(want?delta/1.1:-delta/.25),0,1);renderPending=true;}
+    monster.holder.visible=shown>0;if(!shown)return;
+    const q=1-Math.pow(1-shown,3);
+    monster.holder.scale.setScalar(MODEL.size*(.6+.4*q));monster.holder.position.y=MODEL.y;
+    if(monster.model.update(delta,!reducedMotion))renderPending=true;
   }
 
   function textPlane(text,width,height,color='#858585',fontSize=26) {
@@ -226,7 +257,7 @@ export function createSpatialCollection({container,projects,getNavigationRight,o
         texture.repeat.set(crop.repeatX,crop.repeatY);
         texture.offset.set(crop.offsetX,crop.offsetY);
         material.color.setHex(0xffffff); material.map=texture; material.needsUpdate=true;
-        loaded++; onProgress?.({loaded,failed,total}); requestRender();
+        loaded++; onProgress?.({loaded,failed,total}); requestRender();if(loaded+failed===total)setTimeout(loadMonster,600);
         if(clipNames[card.project.id])attachClip(material,texture,clipNames[card.project.id]);
       },undefined,()=>{failed++;onProgress?.({loaded,failed,total});requestRender();});
       texture.colorSpace=THREE.SRGBColorSpace;
@@ -292,6 +323,8 @@ export function createSpatialCollection({container,projects,getNavigationRight,o
   }
   function setLayer(id,immediate=false) {
     if(id!=='all'&&!groups.has(id))return;
+    if(id==='digital'&&layerId!=='digital'){orbitBefore=controls.autoRotate;stopOrbit();loadMonster();}
+    else if(id!=='digital'&&layerId==='digital'&&orbitBefore){controls.autoRotate=true;onOrbitChange?.(true);}
     layerId=id;
     groups.forEach((group,key)=>group.visible=id==='all'||key===id);
     spine.visible=id==='all';
@@ -310,7 +343,7 @@ export function createSpatialCollection({container,projects,getNavigationRight,o
     
     const visibleCards=pickTargets.filter(plane=>groups.get(plane.userData.layerId).visible);
     const visibleHeadings=headingTargets.filter(heading=>groups.get(heading.userData.layerId).visible);
-    const intersections=raycaster.intersectObjects([...visibleCards,...visibleHeadings],false);
+    const intersections=raycaster.intersectObjects([...visibleCards,...visibleHeadings,...(monster&&shown===1?monster.targets:[])],false);
     for(const intersection of intersections){
       const heading=headings.find(item=>item.mesh===intersection.object);
       if(heading){
@@ -319,6 +352,7 @@ export function createSpatialCollection({container,projects,getNavigationRight,o
       }
       const card=cards.find(item=>item.plane===intersection.object);
       if(card)return {type:'card',item:card};
+      if(monster?.targets.includes(intersection.object))return {type:'model'};
     }
     return null;
   }
@@ -333,12 +367,15 @@ export function createSpatialCollection({container,projects,getNavigationRight,o
     const target=hit(event);
     const card=target?.type==='card'?target.item:null;
     const heading=target?.type==='layer'?target.item:null;
+    monsterHover=target?.type==='model';
     if(card!==hovered||heading!==hoveredHeading){
       clearHover();hovered=card;hoveredHeading=heading;
       if(card){card.border.material.color.setHex(0xff8a32);card.border.material.opacity=1;}
       if(heading)heading.glow.material.opacity=.22;
     }
     renderer.domElement.style.cursor=target?'var(--cursor-action)':'var(--cursor-scene)';
+    if(monsterHover)onHover?.({project:{title:'Axiebitat',description:'Click to open the project.'},imageIndex:0,x:event.clientX,y:event.clientY});
+    else if(!card)onHover?.(null);
     if(card)onHover?.({project:card.card.project,imageIndex:card.card.imageIndex,x:event.clientX,y:event.clientY});
     requestRender();
   });
@@ -348,18 +385,19 @@ export function createSpatialCollection({container,projects,getNavigationRight,o
     renderer.domElement.style.cursor='var(--cursor-scene)';
     if(shouldOpen){
       const target=hit(event);
-      if(target?.type==='card')onOpen(target.item.card.project.id,target.item.card.imageIndex);
+      if(target?.type==='model')location.assign('./axiebitat/');
+      else if(target?.type==='card'&&target.item.card.layerId==='digital'&&layerId!=='digital')setLayer('digital');
+      else if(target?.type==='card')onOpen(target.item.card.project.id,target.item.card.imageIndex);
       else if(target?.type==='layer'){
-        // First click on a title opens that layer. A second click, once it is open,
-        // follows the title's own link (only Axiebitat has one).
+        // The Axiebitat title goes straight to its project page; the other titles open their layer.
         const layer=target.item.layer;
-        if(layer.url&&layerId===layer.id)window.open(layer.url,'_blank','noopener,noreferrer');
+        if(layer.url)location.assign(layer.url);
         else setLayer(layer.id);
       }
     }
   });
   renderer.domElement.addEventListener('pointercancel',()=>{pointerDown=null;pointerCount=0;dragged=false;clearHover();});
-  renderer.domElement.addEventListener('pointerleave',()=>{if(!pointerDown)clearHover();});
+  renderer.domElement.addEventListener('pointerleave',()=>{if(!pointerDown)clearHover();monsterHover=false;});
   controls.addEventListener('start',()=>{tween=null;clearHover();});
   controls.addEventListener('change',requestRender);
 
@@ -391,6 +429,7 @@ export function createSpatialCollection({container,projects,getNavigationRight,o
     if(tween)controls.autoRotate=false;
     controls.update(delta);
     controls.autoRotate=autoRotate;
+    updateMonster(delta);
     if(!renderPending&&!tween&&!controls.autoRotate&&!clips.some(video=>!video.paused))return;
     updateRoom();renderer.render(scene,camera);renderPending=false;
     if(now-lastAxis>50){
