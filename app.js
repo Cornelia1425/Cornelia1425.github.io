@@ -61,6 +61,15 @@ for(const dialog of dialogs){
   });
 }
 
+// Each layer has its own address, so it can be shared and the Back button returns to the home view.
+const LAYER_HASH={digital:'#axiebitat',architecture:'#architecture',fabrication:'#digital-fabrication',developer:'#developer'};
+const layerFromHash=()=>Object.keys(LAYER_HASH).find(id=>LAYER_HASH[id]===location.hash);
+const layerAddress=id=>location.pathname+location.search+(LAYER_HASH[id]||'');
+function writeLayerHash(id){
+  if(location.hash.startsWith('#work/')||location.hash===(LAYER_HASH[id]||''))return;
+  history.pushState(null,'',layerAddress(id));
+}
+
 function writeProjectHash(push=false){
   if(!activeProject)return;
   const hash=`#work/${activeProject.id}/${plate+1}`;
@@ -134,7 +143,7 @@ $('#dialog-close').addEventListener('click',()=>projectDialog.close());
 projectDialog.addEventListener('close',()=>{
   activeProject=null;
   if(imageDialog.open)imageDialog.close();
-  if(location.hash.startsWith('#work/'))history.replaceState(null,'',location.pathname+location.search);
+  if(location.hash.startsWith('#work/'))history.replaceState(null,'',layerAddress(selectedLayer));
   if(lastProjectFocus?.isConnected)lastProjectFocus.focus({preventScroll:true});
 });
 $('#plate-prev').addEventListener('click',()=>changePlate(-1));
@@ -188,7 +197,11 @@ $('#scene').addEventListener('keydown',event=>{
 function readHash(){
   const match=location.hash.match(/^#work\/([a-z0-9-]+)(?:\/(\d+))?$/);
   if(match)openProject(match[1],match[2]?Number(match[2])-1:0,false);
-  else if(projectDialog.open)projectDialog.close();
+  else{
+    if(projectDialog.open)projectDialog.close();
+    const layer=layerFromHash()||'all';
+    if(spatial&&layer!==selectedLayer)spatial.setLayer(layer);
+  }
 }
 window.addEventListener('popstate',readHash);
 window.addEventListener('hashchange',readHash);
@@ -215,7 +228,7 @@ async function boot(){
     try{
       const {createSpatialCollection}=await import('./scene.js?v=axb1');
       spatial=createSpatialCollection({
-        container:$('#scene'),projects,onOpen:activateProject,onHover,onLayerChange:updateLayer,onOrbitChange:updateOrbit,onUnavailable:unavailable,
+        container:$('#scene'),projects,onOpen:activateProject,onHover,onLayerChange(id){updateLayer(id);writeLayerHash(id);},onOrbitChange:updateOrbit,onUnavailable:unavailable,
         getNavigationRight:()=>$('.layer-nav').getBoundingClientRect().right,
         onProgress({loaded,failed,total}){
           $('#load-count').textContent=`${String(loaded+failed).padStart(2,'0')} / ${total}`;
@@ -230,6 +243,7 @@ async function boot(){
       });
       spatial.setColorMode(colorMode);
       spatial.setOrbit(orbit);
+      if(layerFromHash())spatial.setLayer(layerFromHash(),true);
       syncActivity();
     }catch(error){unavailable();console.warn('3D collection unavailable:',error.message);}
   }catch(error){unavailable();console.warn(error.message);}
