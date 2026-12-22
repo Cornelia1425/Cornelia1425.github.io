@@ -374,7 +374,7 @@ export function createSpatialCollection({container,projects,getNavigationRight,o
       if(heading)heading.glow.material.opacity=.22;
     }
     renderer.domElement.style.cursor=target?'var(--cursor-action)':'var(--cursor-scene)';
-    if(monsterHover)onHover?.({project:{title:'Axiebitat',description:'Click to open the project.'},imageIndex:0,x:event.clientX,y:event.clientY});
+    if(monsterHover)onHover?.({project:{title:'Axiebitat',description:'Click to read the full story, design and engineering of the project.'},imageIndex:0,x:event.clientX,y:event.clientY});
     else if(!card)onHover?.(null);
     if(card)onHover?.({project:card.card.project,imageIndex:card.card.imageIndex,x:event.clientX,y:event.clientY});
     requestRender();
