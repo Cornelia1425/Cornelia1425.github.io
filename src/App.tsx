@@ -21,7 +21,7 @@ const SiteContext = createContext<SiteContextType | undefined>(undefined);
 // One name per route: it is the page's h1 and the start of the browser tab title.
 const SITE_NAME = 'Yiran Shu';
 const PAGE_NAMES: Record<string, string> = {
-  '/axie-gallery': 'Axie Gallery',
+  '/axie-gallery': 'Axiebitat',
   '/architecture': 'Architectural Design',
   '/digital-fabrication': 'Digital Fabrication',
   '/developer': 'Developer',

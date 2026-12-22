@@ -70,7 +70,7 @@ const Header: React.FC = () => {
   }, [isMenuOpen]);
 
   const navItems = [
-    { path: '/axie-gallery', label: 'Axie Gallery' },
+    { path: '/axie-gallery', label: 'Axiebitat' },
     { path: '/architecture', label: 'Architectural Design' },
     { path: '/digital-fabrication', label: 'Digital Fabrication' },
     { path: '/developer', label: 'Developer' },

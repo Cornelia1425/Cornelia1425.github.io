@@ -5,7 +5,7 @@ export const ROOM_GRID = Object.freeze({step:CARD.width+CARD.gapX, opacity:.325,
 export const LAYER_HEADING = Object.freeze({width:14.5, height:1.9, fontSize:1.4, gap:.35, gridColumn:5});
 const VIEW_FIT = .78;
 export const LAYERS = Object.freeze([
-  {id:'digital', title:'Axie Gallery', z:0, category:'digital', url:'https://medium.com/@articNFT/the-axiebitat-gallery-is-officially-open-dea729146a5c'},
+  {id:'digital', title:'Axiebitat', z:0, category:'digital', url:'https://medium.com/@articNFT/the-axiebitat-gallery-is-officially-open-dea729146a5c'},
   {id:'architecture', title:'Architecture', sourceTitle:'Architectural Design', z:-5, category:'architecture'},
   {id:'fabrication', title:'Digital Fabrication', z:-10, category:'objects'},
   {id:'developer', title:'Developer', z:-15, category:'developer'}

@@ -61,7 +61,7 @@ const AxieGallery: React.FC = () => {
             >
               <img
                 src={`/images/1_axiegallery/${img}`}
-                alt={`Axie gallery, image ${idx + 1}`}
+                alt={`Axiebitat, image ${idx + 1}`}
                 className="axie-gallery-stack-img"
                 loading={idx < 2 ? 'eager' : 'lazy'}
                 decoding="async"
